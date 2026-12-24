@@ -105,6 +105,11 @@ function convertInteger(n: number): string {
 	return parts.join(' ')
 }
 
+// "un" and "veintiún" are only used before a noun; a number on its own ends in "uno"
+function toStandalone(words: string): string {
+	return words.replace(/veintiún$/, 'veintiuno').replace(/\bun$/, 'uno')
+}
+
 export interface AmountToWordsOptions {
 	currency?: 'pesos' | 'dolares' | 'none'
 }
@@ -133,7 +138,9 @@ export function amountToWords(value: number, options: AmountToWordsOptions = {})
 
 	let result = convertInteger(intPart)
 
-	if (currency !== 'none') {
+	if (currency === 'none') {
+		result = toStandalone(result)
+	} else {
 		const isPlural = intPart !== 1
 		// Exact millions take "de": "un millón de pesos", "dos millones de dólares"
 		const de = intPart > 0 && intPart % 1_000_000 === 0 ? ' de' : ''

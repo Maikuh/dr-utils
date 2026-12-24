@@ -54,7 +54,10 @@ describe('amountToWords', () => {
 	})
 
 	it('supports currency: none', () => {
-		expect(amountToWords(1, { currency: 'none' })).toBe('un')
+		expect(amountToWords(1, { currency: 'none' })).toBe('uno')
+		expect(amountToWords(21, { currency: 'none' })).toBe('veintiuno')
+		expect(amountToWords(31.5, { currency: 'none' })).toBe('treinta y uno con 50 centavos')
+		expect(amountToWords(21_000, { currency: 'none' })).toBe('veintiún mil')
 		expect(amountToWords(1_000_000, { currency: 'none' })).toBe('un millón')
 		expect(amountToWords(1234.56, { currency: 'none' })).toBe(
 			'mil doscientos treinta y cuatro con 56 centavos',
