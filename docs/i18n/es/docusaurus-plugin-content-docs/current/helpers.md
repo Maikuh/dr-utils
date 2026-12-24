@@ -76,6 +76,21 @@ amountToWords(1_000_000)                    // 'un millón de pesos'
 
 ---
 
+## `buildNCF`
+
+Construye un NCF a partir de su tipo y número de secuencia, con serie B para los tipos físicos y E para los electrónicos.
+
+```ts
+import { buildNCF } from 'dr-utils/helpers'
+
+buildNCF({ type: '31', sequence: 1 }) // 'E310000000001'
+buildNCF({ type: '01', sequence: 1 }) // 'B0100000001'
+```
+
+Lanza `DrUtilsError` (`INVALID_NCF`, `NCF_INVALID_SEQUENCE`) si el tipo no existe o la secuencia no cabe.
+
+---
+
 ## Cálculos de ITBIS
 
 Cálculos de ITBIS (IVA dominicano). La tasa por defecto es `ITBIS_RATE` (0.18 / 18%).
