@@ -10,6 +10,10 @@ describe('NCF Formatter', () => {
 		expect(formatNCF('E319320341237')).toBe('E31-9320341237')
 	})
 
+	it('accepts its own output', () => {
+		expect(formatNCF('b01-83920391')).toBe('B01-83920391')
+	})
+
 	it('throws on invalid NCF (bad type code)', () => {
 		expect(() => formatNCF('B0883920391')).toThrow()
 	})

@@ -1,4 +1,4 @@
-import { stripSeparators } from '@/internal/normalize'
+import { normalizeNCF, stripSeparators } from '@/internal/normalize'
 import { Cedula, NCF, PhoneNumber, Plate, RNC } from '@/types/branded.type'
 import { ParsedCedula } from '@/types/parsed-cedula.type'
 import { ParsedNCF } from '@/types/parsed-ncf.type'
@@ -50,14 +50,14 @@ export function safeParseRNC(input: string): Result<ParsedRNC & { raw: RNC }> {
 
 /**
  * Parses an NCF without throwing — returns a `Result` instead.
- * On success, the value includes a `raw` field of branded type `NCF`.
+ * On success, the value includes a `raw` field of branded type `NCF` (uppercase, no separators).
  * @param input {string} the invoice's NCF (11-char physical or 13-char electronic)
  * @returns {Result<ParsedNCF & { raw: NCF }>}
  */
 export function safeParseNCF(input: string): Result<ParsedNCF & { raw: NCF }> {
 	try {
 		const value = parseNCF(input)
-		return { ok: true, value: { ...value, raw: input as NCF } }
+		return { ok: true, value: { ...value, raw: normalizeNCF(input) as NCF } }
 	} catch (e) {
 		return { ok: false, error: toErrorMessage(e) }
 	}

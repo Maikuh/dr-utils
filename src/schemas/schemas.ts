@@ -1,5 +1,5 @@
 import { findMunicipio, findProvincia } from '@/helpers/provincia-lookup'
-import { stripSeparators } from '@/internal/normalize'
+import { normalizeNCF, stripSeparators } from '@/internal/normalize'
 import { normalizePhoneNumber } from '@/parsers/phone.parser'
 import { Cedula, NCF, PhoneNumber, Plate, RNC } from '@/types/branded.type'
 import { Municipio, Provincia } from '@/types/municipio-provincia.type'
@@ -62,15 +62,16 @@ export function rncSchema(options: SchemaOptions = {}): DrUtilsSchema<RNC> {
 }
 
 /**
- * Standard Schema for an NCF or e-CF. Surrounding whitespace is trimmed.
+ * Standard Schema for an NCF or e-CF. Accepts dashes and spaces, any case.
+ * Outputs the uppercase `NCF` without separators.
  * @param options {SchemaOptions} optional custom error message
  * @returns {DrUtilsSchema<NCF>}
  */
 export function ncfSchema(options: SchemaOptions = {}): DrUtilsSchema<NCF> {
-	return createSchema((input) => {
-		const ncf = input.trim()
-		return validateNCF(ncf) ? (ncf as NCF) : undefined
-	}, options.message ?? 'Invalid NCF')
+	return createSchema(
+		(input) => (validateNCF(input) ? (normalizeNCF(input) as NCF) : undefined),
+		options.message ?? 'Invalid NCF',
+	)
 }
 
 /**

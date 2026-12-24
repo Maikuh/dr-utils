@@ -19,20 +19,20 @@ describe('NCF Validator', () => {
 		expect(isNCFValid).toBeFalsy()
 	})
 
-	it('Electronic NCF (e-CF) "E38932034123" invalid set', () => {
-		const isNCFValid = validateNCF('E38932034123')
+	it('Electronic NCF (e-CF) "E389320341237" invalid set', () => {
+		const isNCFValid = validateNCF('E389320341237')
 
 		expect(isNCFValid).toBeFalsy()
 	})
 
 	it('Physical NCF "B018392039" invalid sequence', () => {
-		const isNCFValid = validateNCF('B088392039')
+		const isNCFValid = validateNCF('B018392039')
 
 		expect(isNCFValid).toBeFalsy()
 	})
 
 	it('Electronic NCF (e-CF) "E3193203412" invalid sequence', () => {
-		const isNCFValid = validateNCF('E3893203412')
+		const isNCFValid = validateNCF('E3193203412')
 
 		expect(isNCFValid).toBeFalsy()
 	})
@@ -47,6 +47,20 @@ describe('NCF Validator', () => {
 		'e-CF type %s should be valid',
 		(prefix) => {
 			expect(validateNCF(`${prefix}0000000001`)).toBe(true)
+		},
+	)
+
+	it.each(['A0183920391', 'E0183920391', 'B319320341237', 'P319320341237'])(
+		'%s has the wrong series letter',
+		(ncf) => {
+			expect(validateNCF(ncf)).toBe(false)
+		},
+	)
+
+	it.each(['b0183920391', ' B0183920391 ', 'B01-83920391', 'e31 9320341237'])(
+		'accepts case and separator variations %p',
+		(ncf) => {
+			expect(validateNCF(ncf)).toBe(true)
 		},
 	)
 

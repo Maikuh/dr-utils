@@ -1,4 +1,5 @@
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { normalizeNCF } from '@/internal/normalize'
 import { validateNCF } from '@/validators/ncf.validator'
 
 /**
@@ -8,7 +9,8 @@ import { validateNCF } from '@/validators/ncf.validator'
  * @throws {DrUtilsError} if `ncf` fails NCF validation
  */
 export function formatNCF(ncf: string): string {
-	if (!validateNCF(ncf))
-		throw new DrUtilsError('FORMAT_NCF_FAILED', `Cannot format NCF "${ncf}": invalid NCF.`)
-	return `${ncf.slice(0, 3)}-${ncf.slice(3)}`
+	const normalized = normalizeNCF(ncf)
+	if (!validateNCF(normalized))
+		throw new DrUtilsError('FORMAT_NCF_FAILED', 'Cannot format: not a valid NCF.')
+	return `${normalized.slice(0, 3)}-${normalized.slice(3)}`
 }

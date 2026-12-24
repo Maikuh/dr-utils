@@ -6,3 +6,8 @@
 export function stripSeparators(input: string): string {
 	return input.replace(/[\s-]/g, '')
 }
+
+/** Removes separators from an NCF and uppercases its series letter. */
+export function normalizeNCF(ncf: string): string {
+	return stripSeparators(ncf).toUpperCase()
+}

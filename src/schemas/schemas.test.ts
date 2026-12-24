@@ -59,6 +59,7 @@ describe('schema outputs are normalized', () => {
 		[rncSchema(), '130-72075-4', '130720754'],
 		[rncSchema(), '130 72075 4', '130720754'],
 		[ncfSchema(), ' E310000000001 ', 'E310000000001'],
+		[ncfSchema(), 'e31-0000000001', 'E310000000001'],
 		[phoneNumberSchema(), '1-809-555-1234', '8095551234'],
 		[plateSchema(), 'oe12345', 'OE12345'],
 		[provinciaSchema(), 'SAN JOSE DE OCOA', 'San José de Ocoa'],

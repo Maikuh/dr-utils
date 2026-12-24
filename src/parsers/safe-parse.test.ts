@@ -63,6 +63,12 @@ describe('safeParseNCF', () => {
 		if (result.ok) expect<string>(result.value.raw).toBe('B0183920391')
 	})
 
+	it('normalizes raw', () => {
+		const result = safeParseNCF(' b01-83920391 ')
+		expect(result.ok).toBe(true)
+		if (result.ok) expect<string>(result.value.raw).toBe('B0183920391')
+	})
+
 	it('returns ok:false for an invalid NCF (no throw)', () => {
 		const result = safeParseNCF('B0883920391')
 		expect(result.ok).toBe(false)
