@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { formatCedula } from './cedula.formatter'
 
 describe('Cedula Formatter', () => {
@@ -26,12 +26,7 @@ describe('Cedula Formatter', () => {
 	})
 
 	it('throws DrUtilsError with FORMAT_CEDULA_FAILED code', () => {
-		try {
-			formatCedula('123')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('FORMAT_CEDULA_FAILED')
-		}
+		expectErrorCode(() => formatCedula('123'), 'FORMAT_CEDULA_FAILED')
 	})
 
 	it('trims surrounding whitespace', () => {

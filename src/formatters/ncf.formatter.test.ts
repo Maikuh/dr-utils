@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { formatNCF } from './ncf.formatter'
 
 describe('NCF Formatter', () => {
@@ -23,11 +23,6 @@ describe('NCF Formatter', () => {
 	})
 
 	it('throws DrUtilsError with FORMAT_NCF_FAILED code', () => {
-		try {
-			formatNCF('INVALID')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('FORMAT_NCF_FAILED')
-		}
+		expectErrorCode(() => formatNCF('INVALID'), 'FORMAT_NCF_FAILED')
 	})
 })

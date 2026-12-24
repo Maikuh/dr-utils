@@ -19,6 +19,6 @@
     },
     "types": ["bun", "node"]
   },
-  "include": ["src", "scripts", "bench", "tsdown.config.mts"],
+  "include": ["src", "test", "scripts", "bench", "tsdown.config.mts"],
   "exclude": ["node_modules", "lib", "docs"]
 }

@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { parseRNC } from './rnc.parser'
 
 describe('parseRNC', () => {
@@ -38,11 +38,6 @@ describe('parseRNC', () => {
 	})
 
 	it('throws DrUtilsError with INVALID_RNC code', () => {
-		try {
-			parseRNC('12345')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('INVALID_RNC')
-		}
+		expectErrorCode(() => parseRNC('12345'), 'INVALID_RNC')
 	})
 })

@@ -1,4 +1,5 @@
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { parsePlate } from './plate.parser'
 
 describe('parsePlate', () => {
@@ -51,11 +52,6 @@ describe('parsePlate', () => {
 	})
 
 	it('thrown error has INVALID_PLATE code', () => {
-		try {
-			parsePlate('INVALID')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('INVALID_PLATE')
-		}
+		expectErrorCode(() => parsePlate('INVALID'), 'INVALID_PLATE')
 	})
 })

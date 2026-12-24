@@ -1,5 +1,6 @@
 import { ITBIS_RATE } from '@/constants/itbis.constant'
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { applyItbis, removeItbis, splitItbis } from './itbis'
 
 describe('ITBIS_RATE', () => {
@@ -90,22 +91,14 @@ describe('ITBIS input validation', () => {
 	it.each([NaN, Infinity])('rejects non-finite amount %p with ITBIS_INVALID_AMOUNT', (amount) => {
 		for (const fn of fns) {
 			expect(() => fn(amount)).toThrow(DrUtilsError)
-			try {
-				fn(amount)
-			} catch (e) {
-				expect((e as DrUtilsError).code).toBe('ITBIS_INVALID_AMOUNT')
-			}
+			expectErrorCode(() => fn(amount), 'ITBIS_INVALID_AMOUNT')
 		}
 	})
 
 	it.each([-0.18, -2, NaN, Infinity])('rejects invalid rate %p with ITBIS_INVALID_RATE', (rate) => {
 		for (const fn of fns) {
 			expect(() => fn(100, rate)).toThrow(DrUtilsError)
-			try {
-				fn(100, rate)
-			} catch (e) {
-				expect((e as DrUtilsError).code).toBe('ITBIS_INVALID_RATE')
-			}
+			expectErrorCode(() => fn(100, rate), 'ITBIS_INVALID_RATE')
 		}
 	})
 })

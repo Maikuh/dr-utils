@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { formatPhoneNumber } from './phone.formatter'
 
 describe('Phone Number Formatter', () => {
@@ -23,11 +23,6 @@ describe('Phone Number Formatter', () => {
 	})
 
 	it('throws DrUtilsError with FORMAT_PHONE_FAILED code', () => {
-		try {
-			formatPhoneNumber('7815754238')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('FORMAT_PHONE_FAILED')
-		}
+		expectErrorCode(() => formatPhoneNumber('7815754238'), 'FORMAT_PHONE_FAILED')
 	})
 })

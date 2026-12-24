@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { parseNCF } from './ncf.parser'
 
 describe('parseNCF', () => {
@@ -44,12 +44,7 @@ describe('parseNCF', () => {
 	})
 
 	it('throws DrUtilsError with INVALID_NCF code', () => {
-		try {
-			parseNCF('B0883920391')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('INVALID_NCF')
-		}
+		expectErrorCode(() => parseNCF('B0883920391'), 'INVALID_NCF')
 	})
 
 	it.each([

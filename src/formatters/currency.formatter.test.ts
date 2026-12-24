@@ -1,4 +1,5 @@
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { formatDOP } from './currency.formatter'
 
 describe('formatDOP', () => {
@@ -42,10 +43,6 @@ describe('formatDOP', () => {
 
 	it.each([NaN, Infinity, -Infinity])('throws FORMAT_DOP_FAILED for %p', (value) => {
 		expect(() => formatDOP(value)).toThrow(DrUtilsError)
-		try {
-			formatDOP(value)
-		} catch (e) {
-			expect((e as DrUtilsError).code).toBe('FORMAT_DOP_FAILED')
-		}
+		expectErrorCode(() => formatDOP(value), 'FORMAT_DOP_FAILED')
 	})
 })

@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { normalizePhoneNumber, parsePhoneNumber } from './phone.parser'
 
 describe('parsePhoneNumber', () => {
@@ -32,12 +32,7 @@ describe('parsePhoneNumber', () => {
 	})
 
 	it('throws DrUtilsError with INVALID_PHONE code', () => {
-		try {
-			parsePhoneNumber('7815754238')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('INVALID_PHONE')
-		}
+		expectErrorCode(() => parsePhoneNumber('7815754238'), 'INVALID_PHONE')
 	})
 })
 

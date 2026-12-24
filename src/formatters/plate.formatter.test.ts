@@ -1,4 +1,5 @@
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { formatPlate } from './plate.formatter'
 
 describe('formatPlate', () => {
@@ -25,11 +26,6 @@ describe('formatPlate', () => {
 	})
 
 	it('thrown error has FORMAT_PLATE_FAILED code', () => {
-		try {
-			formatPlate('INVALID')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('FORMAT_PLATE_FAILED')
-		}
+		expectErrorCode(() => formatPlate('INVALID'), 'FORMAT_PLATE_FAILED')
 	})
 })

@@ -1,4 +1,4 @@
-import { DrUtilsError } from '@/errors/dr-utils-error'
+import { expectErrorCode } from '../../test/expect-error-code'
 import { parseCedula } from './cedula.parser'
 
 describe('parseCedula', () => {
@@ -25,12 +25,7 @@ describe('parseCedula', () => {
 	})
 
 	it('throws DrUtilsError with INVALID_CEDULA code', () => {
-		try {
-			parseCedula('40213094215')
-		} catch (e) {
-			expect(e).toBeInstanceOf(DrUtilsError)
-			expect((e as DrUtilsError).code).toBe('INVALID_CEDULA')
-		}
+		expectErrorCode(() => parseCedula('40213094215'), 'INVALID_CEDULA')
 	})
 
 	it('accepts surrounding whitespace', () => {
