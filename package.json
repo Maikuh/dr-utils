@@ -70,13 +70,13 @@
     "bench": "bun run bench/validators.bench.ts"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "@types/node": "^26.6.6",
-    "oxfmt": "^0.76.0",
-    "oxlint": "^1.92.0",
-    "oxlint-tsgolint": "^7.0.2006",
-    "tsdown": "^0.23.7",
-    "typescript": "7.0.2"
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "tsdown": "^0.23.11",
+    "typescript": "7.1.2"
   },
   "exports": {
     ".": {
