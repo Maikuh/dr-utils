@@ -6,6 +6,19 @@ import {
 	safeParseRNC,
 } from './safe-parse'
 
+describe('failed results', () => {
+	it.each([
+		[safeParseCedula, 'INVALID_CEDULA'],
+		[safeParseRNC, 'INVALID_RNC'],
+		[safeParseNCF, 'INVALID_NCF'],
+		[safeParsePhoneNumber, 'INVALID_PHONE'],
+		[safeParsePlate, 'INVALID_PLATE'],
+	] as const)('%p exposes the code %s, also for non-string input', (safeParse, code) => {
+		expect(safeParse('nope')).toMatchObject({ ok: false, code })
+		expect(safeParse(null as unknown as string)).toMatchObject({ ok: false, code })
+	})
+})
+
 describe('safeParseCedula', () => {
 	it('returns ok:true for a valid cedula', () => {
 		const result = safeParseCedula('40220579912')

@@ -1,3 +1,4 @@
+import { DrUtilsError } from '@/errors/dr-utils-error'
 import { normalizeNCF, stripSeparators } from '@/internal/normalize'
 import { Cedula, NCF, PhoneNumber, Plate, RNC } from '@/types/branded.type'
 import { ParsedCedula } from '@/types/parsed-cedula.type'
@@ -12,8 +13,19 @@ import { parsePhoneNumber } from './phone.parser'
 import { parsePlate } from './plate.parser'
 import { parseRNC } from './rnc.parser'
 
-function toErrorMessage(e: unknown): string {
-	return e instanceof Error ? e.message : String(e)
+function toResult<Parsed, Raw>(
+	input: string,
+	parse: (input: string) => Parsed,
+	toRaw: (value: Parsed) => Raw,
+): Result<Parsed & { raw: Raw }> {
+	try {
+		// Untyped callers may pass null or undefined, which should fail like any invalid input
+		const value = parse(typeof input === 'string' ? input : '')
+		return { ok: true, value: { ...value, raw: toRaw(value) } }
+	} catch (e) {
+		if (e instanceof DrUtilsError) return { ok: false, error: e.message, code: e.code }
+		throw e
+	}
 }
 
 /**
@@ -23,13 +35,7 @@ function toErrorMessage(e: unknown): string {
  * @returns {Result<ParsedCedula & { raw: Cedula }>}
  */
 export function safeParseCedula(input: string): Result<ParsedCedula & { raw: Cedula }> {
-	try {
-		const value = parseCedula(input)
-		const raw = stripSeparators(input) as Cedula
-		return { ok: true, value: { ...value, raw } }
-	} catch (e) {
-		return { ok: false, error: toErrorMessage(e) }
-	}
+	return toResult(input, parseCedula, () => stripSeparators(input) as Cedula)
 }
 
 /**
@@ -39,13 +45,7 @@ export function safeParseCedula(input: string): Result<ParsedCedula & { raw: Ced
  * @returns {Result<ParsedRNC & { raw: RNC }>}
  */
 export function safeParseRNC(input: string): Result<ParsedRNC & { raw: RNC }> {
-	try {
-		const value = parseRNC(input)
-		const raw = stripSeparators(input) as RNC
-		return { ok: true, value: { ...value, raw } }
-	} catch (e) {
-		return { ok: false, error: toErrorMessage(e) }
-	}
+	return toResult(input, parseRNC, () => stripSeparators(input) as RNC)
 }
 
 /**
@@ -55,12 +55,7 @@ export function safeParseRNC(input: string): Result<ParsedRNC & { raw: RNC }> {
  * @returns {Result<ParsedNCF & { raw: NCF }>}
  */
 export function safeParseNCF(input: string): Result<ParsedNCF & { raw: NCF }> {
-	try {
-		const value = parseNCF(input)
-		return { ok: true, value: { ...value, raw: normalizeNCF(input) as NCF } }
-	} catch (e) {
-		return { ok: false, error: toErrorMessage(e) }
-	}
+	return toResult(input, parseNCF, () => normalizeNCF(input) as NCF)
 }
 
 /**
@@ -72,13 +67,11 @@ export function safeParseNCF(input: string): Result<ParsedNCF & { raw: NCF }> {
 export function safeParsePhoneNumber(
 	input: string,
 ): Result<ParsedPhoneNumber & { raw: PhoneNumber }> {
-	try {
-		const value = parsePhoneNumber(input)
-		const raw = `${value.areaCode}${value.prefix}${value.line}` as PhoneNumber
-		return { ok: true, value: { ...value, raw } }
-	} catch (e) {
-		return { ok: false, error: toErrorMessage(e) }
-	}
+	return toResult(
+		input,
+		parsePhoneNumber,
+		(value) => `${value.areaCode}${value.prefix}${value.line}` as PhoneNumber,
+	)
 }
 
 /**
@@ -88,10 +81,5 @@ export function safeParsePhoneNumber(
  * @returns {Result<ParsedPlate & { raw: Plate }>}
  */
 export function safeParsePlate(input: string): Result<ParsedPlate & { raw: Plate }> {
-	try {
-		const value = parsePlate(input)
-		return { ok: true, value: { ...value, raw: value.formatted as Plate } }
-	} catch (e) {
-		return { ok: false, error: toErrorMessage(e) }
-	}
+	return toResult(input, parsePlate, (value) => value.formatted as Plate)
 }
