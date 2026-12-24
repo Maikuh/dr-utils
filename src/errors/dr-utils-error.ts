@@ -16,6 +16,12 @@ export type DrUtilsErrorCode =
 	| 'AMOUNT_TO_WORDS_OUT_OF_RANGE'
 	| 'PAYROLL_INVALID_AMOUNT'
 	| 'PAYROLL_INVALID_OPTION'
+	| 'NCF_INVALID_SEQUENCE'
+	| 'ECF_INVALID_AMOUNT'
+	| 'ECF_INVALID_DATE'
+	| 'ECF_INVALID_ENVIRONMENT'
+	| 'ECF_INVALID_QR_URL'
+	| 'ECF_INVALID_SECURITY_CODE'
 
 export class DrUtilsError extends Error {
 	readonly code: DrUtilsErrorCode

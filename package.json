@@ -39,6 +39,9 @@
       ],
       "schemas": [
         "lib/schemas/index.d.ts"
+      ],
+      "ecf": [
+        "lib/ecf/index.d.ts"
       ]
     }
   },
@@ -174,6 +177,16 @@
       "require": {
         "types": "./lib/schemas/index.d.ts",
         "default": "./lib/schemas/index.js"
+      }
+    },
+    "./ecf": {
+      "import": {
+        "types": "./lib/ecf/index.d.mts",
+        "default": "./lib/ecf/index.mjs"
+      },
+      "require": {
+        "types": "./lib/ecf/index.d.ts",
+        "default": "./lib/ecf/index.js"
       }
     },
     "./package.json": "./package.json"

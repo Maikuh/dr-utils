@@ -34,7 +34,8 @@ There is no separate `dev` or `watch` mode — run tests directly with `bun test
 | `src/parsers/`    | `dr-utils/parsers`    | `parseCedula`, `parseRNC`, `parseNCF`, `parsePhoneNumber`, `parsePlate`, `safeParse*`                                    |
 | `src/masks/`      | `dr-utils/masks`      | `maskCedula`, `maskRNC`, `maskPhoneNumber`                                                                               |
 | `src/helpers/`    | `dr-utils/helpers`    | Province/municipio lookup + ISO codes, `amountToWords`, ITBIS, payroll (TSS/ISR)                                         |
-| `src/constants/`  | `dr-utils/constants`  | Provinces, municipios, ISO codes, ITBIS rate, TSS rates/minimum wage, ISR scale                                          |
+| `src/ecf/`        | `dr-utils/ecf`        | e-CF QR URLs, security code, DGII date formats, e-NCF expiration, buyer RNC and credit note rules                        |
+| `src/constants/`  | `dr-utils/constants`  | Provinces, municipios, ISO codes, ITBIS rate, TSS rates/minimum wage, ISR scale, DGII e-CF catalogs and location codes   |
 | `src/types/`      | `dr-utils/types`      | `FormatStyle`, `MunicipioByProvincia` types                                                                              |
 | `src/errors/`     | `dr-utils/errors`     | `DrUtilsError` and its `DrUtilsErrorCode` codes                                                                          |
 | `src/internal/`   | not exported          | Shared normalization, phone/plate matching and rounding                                                                  |
