@@ -68,6 +68,16 @@ describe('calculateISR', () => {
 		expect(calculateISR(200, [{ over: 100, rate: 0.1, fixed: 5 }])).toBe(15)
 	})
 
+	it.each([
+		['unsorted', [...ISR_SCALE_2026].toReversed()],
+		['NaN rate', [{ over: 0, rate: Number.NaN, fixed: 0 }]],
+		['negative fixed amount', [{ over: 0, rate: 0.1, fixed: -1 }]],
+	])('rejects an invalid scale (%s)', (_reason, scale) => {
+		expect(() => calculateISR(1_000_000, scale)).toThrow(
+			expect.objectContaining({ code: 'PAYROLL_INVALID_OPTION' }),
+		)
+	})
+
 	it('has three brackets in the 2026 scale', () => {
 		expect(ISR_SCALE_2026).toHaveLength(3)
 	})

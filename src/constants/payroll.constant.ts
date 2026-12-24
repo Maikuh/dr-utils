@@ -5,8 +5,8 @@
 export const TSS_MINIMUM_WAGE = 23_223
 
 export interface TSSRates {
-	employee: { afp: number; sfs: number }
-	employer: { afp: number; sfs: number; srl: number }
+	readonly employee: { readonly afp: number; readonly sfs: number }
+	readonly employer: { readonly afp: number; readonly sfs: number; readonly srl: number }
 }
 
 /**
@@ -19,7 +19,11 @@ export const TSS_RATES: TSSRates = {
 }
 
 /** Monthly salary caps for each contribution, as multiples of `TSS_MINIMUM_WAGE`. */
-export const TSS_CAP_MULTIPLIERS: { afp: number; sfs: number; srl: number } = {
+export const TSS_CAP_MULTIPLIERS: {
+	readonly afp: number
+	readonly sfs: number
+	readonly srl: number
+} = {
 	afp: 20,
 	sfs: 10,
 	srl: 4,
@@ -27,11 +31,11 @@ export const TSS_CAP_MULTIPLIERS: { afp: number; sfs: number; srl: number } = {
 
 export interface ISRBracket {
 	/** Annual taxable income above which this bracket applies. */
-	over: number
+	readonly over: number
 	/** Marginal rate applied to the income above `over`. */
-	rate: number
+	readonly rate: number
 	/** Fixed amount owed for the brackets below this one. */
-	fixed: number
+	readonly fixed: number
 }
 
 /**

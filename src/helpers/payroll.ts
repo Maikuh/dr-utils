@@ -53,6 +53,24 @@ function assertOption(value: number, name: string): void {
 		)
 }
 
+function assertScale(scale: readonly ISRBracket[]): void {
+	let previousOver = -1
+
+	for (const { over, rate, fixed } of scale) {
+		assertOption(over, 'isrScale over')
+		assertOption(rate, 'isrScale rate')
+		assertOption(fixed, 'isrScale fixed')
+
+		if (over <= previousOver)
+			throw new DrUtilsError(
+				'PAYROLL_INVALID_OPTION',
+				'isrScale must be sorted by `over`, ascending.',
+			)
+
+		previousOver = over
+	}
+}
+
 /**
  * Calculates the monthly TSS (social security) contributions for a salary, applying the
  * contribution caps (AFP 20×, SFS 10×, SRL 4× the minimum contributory wage).
@@ -97,13 +115,14 @@ export function calculateTSS(monthlySalary: number, options: TSSOptions = {}): T
  * @param annualTaxableIncome {number} annual income after TSS deductions, in DOP
  * @param scale {readonly ISRBracket[]} brackets sorted by `over`. Defaults to `ISR_SCALE_2026`.
  * @returns {number} annual ISR rounded to cents (0 if the income is exempt)
- * @throws {DrUtilsError} if `annualTaxableIncome` is negative or not finite
+ * @throws {DrUtilsError} if `annualTaxableIncome` is negative or not finite, or `scale` is invalid
  */
 export function calculateISR(
 	annualTaxableIncome: number,
 	scale: readonly ISRBracket[] = ISR_SCALE_2026,
 ): number {
 	assertAmount(annualTaxableIncome, 'annualTaxableIncome')
+	assertScale(scale)
 
 	for (let i = scale.length - 1; i >= 0; i--) {
 		const bracket = scale[i]!
