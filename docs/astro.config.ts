@@ -20,6 +20,14 @@ export default defineConfig({
 			],
 			editLink: { baseUrl: 'https://github.com/Maikuh/dr-utils/edit/main/docs/' },
 			customCss: ['./src/styles/custom.css'],
+			head: [
+				{
+					// Inline because Chrome skips most transitions when the rule is in an external stylesheet.
+					tag: 'style',
+					content:
+						'@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }',
+				},
+			],
 			// The `docs/` prefix keeps the URLs already published in the README and on npm.
 			sidebar: [
 				'docs/intro',
