@@ -12,8 +12,7 @@ import { validateRNC } from '@/validators/rnc.validator'
  */
 export function maskCedula(cedula: string): string {
 	const digits = stripSeparators(cedula)
-	if (!validateCedula(digits))
-		throw new DrUtilsError('INVALID_CEDULA', `"${cedula}" is not a valid cedula.`)
+	if (!validateCedula(digits)) throw new DrUtilsError('INVALID_CEDULA', 'Not a valid cedula.')
 	return `${digits.slice(0, 3)}-${'*'.repeat(7)}-${digits.slice(10)}`
 }
 
@@ -25,8 +24,7 @@ export function maskCedula(cedula: string): string {
  */
 export function maskRNC(rnc: string): string {
 	const digits = stripSeparators(rnc)
-	if (!validateRNC(digits))
-		throw new DrUtilsError('INVALID_RNC', `"${rnc}" is not a valid RNC or cedula.`)
+	if (!validateRNC(digits)) throw new DrUtilsError('INVALID_RNC', 'Not a valid RNC or cedula.')
 	if (digits.length === 11) return maskCedula(digits)
 	return `${digits.slice(0, 3)}-${'*'.repeat(5)}-${digits.slice(8)}`
 }

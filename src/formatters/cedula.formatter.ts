@@ -13,10 +13,7 @@ export function formatCedula(cedula: string, options: FormatOptions = {}): strin
 	const digits = stripSeparators(cedula)
 
 	if (!/^\d{11}$/.test(digits)) {
-		throw new DrUtilsError(
-			'FORMAT_CEDULA_FAILED',
-			`Cannot format cedula "${cedula}": must be 11 digits.`,
-		)
+		throw new DrUtilsError('FORMAT_CEDULA_FAILED', 'Cannot format cedula: must be 11 digits.')
 	}
 
 	if (dashes) {

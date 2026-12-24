@@ -12,8 +12,7 @@ import { validateCedula } from '@/validators/cedula.validator'
  */
 export function parseCedula(cedula: string): ParsedCedula {
 	const digits = stripSeparators(cedula)
-	if (!validateCedula(digits))
-		throw new DrUtilsError('INVALID_CEDULA', `"${cedula}" is not a valid cedula.`)
+	if (!validateCedula(digits)) throw new DrUtilsError('INVALID_CEDULA', 'Not a valid cedula.')
 	return {
 		municipioCode: digits.slice(0, 3),
 		sequence: digits.slice(3, 10),

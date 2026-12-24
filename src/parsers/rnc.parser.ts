@@ -13,8 +13,7 @@ import { parseCedula } from './cedula.parser'
  */
 export function parseRNC(rnc: string): ParsedRNC {
 	const digits = stripSeparators(rnc)
-	if (!validateRNC(digits))
-		throw new DrUtilsError('INVALID_RNC', `"${rnc}" is not a valid RNC or cedula.`)
+	if (!validateRNC(digits)) throw new DrUtilsError('INVALID_RNC', 'Not a valid RNC or cedula.')
 	if (digits.length === 11) return { kind: 'cedula', ...parseCedula(digits) }
 	return {
 		kind: 'rnc',

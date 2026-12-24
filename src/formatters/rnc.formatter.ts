@@ -12,14 +12,11 @@ import { formatCedula } from './cedula.formatter'
 export function formatRNC(rnc: string, options: FormatOptions = {}): string {
 	const digits = stripSeparators(rnc)
 
-	if (digits.length === 11) return formatCedula(digits, options)
-
-	if (!/^\d{9}$/.test(digits)) {
-		throw new DrUtilsError(
-			'FORMAT_RNC_FAILED',
-			`Cannot format RNC "${rnc}": must be 9 or 11 digits.`,
-		)
+	if (!/^(\d{9}|\d{11})$/.test(digits)) {
+		throw new DrUtilsError('FORMAT_RNC_FAILED', 'Cannot format RNC: must be 9 or 11 digits.')
 	}
+
+	if (digits.length === 11) return formatCedula(digits, options)
 
 	const { dashes = true } = options
 
