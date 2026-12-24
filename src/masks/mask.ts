@@ -1,9 +1,6 @@
-import {
-	PHONE_NUMBER_EXTRACT_REGEX,
-	PHONE_NUMBER_VALID_REGEX,
-} from '@/constants/phone-number.regex'
 import { DrUtilsError } from '@/errors/dr-utils-error'
 import { stripSeparators } from '@/internal/normalize'
+import { matchPhoneNumber } from '@/internal/phone'
 import { validateCedula } from '@/validators/cedula.validator'
 import { validateRNC } from '@/validators/rnc.validator'
 
@@ -41,10 +38,7 @@ export function maskRNC(rnc: string): string {
  * @throws {DrUtilsError} if `phoneNumber` is not a valid DR phone number
  */
 export function maskPhoneNumber(phoneNumber: string): string {
-	const stripped = phoneNumber.replace(PHONE_NUMBER_EXTRACT_REGEX, '')
-	const matches = stripped.match(PHONE_NUMBER_VALID_REGEX)
-	if (!matches)
-		throw new DrUtilsError('INVALID_PHONE', `"${phoneNumber}" is not a valid DR phone number.`)
-	const [, areaCode, , line] = matches as [string, string, string, string]
-	return `(${areaCode}) ***-${line}`
+	const parts = matchPhoneNumber(phoneNumber)
+	if (!parts) throw new DrUtilsError('INVALID_PHONE', 'Not a valid DR phone number.')
+	return `(${parts.areaCode}) ***-${parts.line}`
 }

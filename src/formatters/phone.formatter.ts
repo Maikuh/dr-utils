@@ -1,8 +1,5 @@
-import {
-	PHONE_NUMBER_EXTRACT_REGEX,
-	PHONE_NUMBER_VALID_REGEX,
-} from '@/constants/phone-number.regex'
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { matchPhoneNumber } from '@/internal/phone'
 
 /**
  * @param phoneNumber {string} the phone number
@@ -11,15 +8,12 @@ import { DrUtilsError } from '@/errors/dr-utils-error'
  * @throws {DrUtilsError} if `phoneNumber` is not a valid DR phone number
  */
 export function formatPhoneNumber(phoneNumber: string, international: boolean = false): string {
-	const digitsOnly = phoneNumber.replace(PHONE_NUMBER_EXTRACT_REGEX, '')
-	const matches = digitsOnly.match(PHONE_NUMBER_VALID_REGEX)
+	const parts = matchPhoneNumber(phoneNumber)
 
-	if (!matches)
-		throw new DrUtilsError('FORMAT_PHONE_FAILED', `Phone Number "${phoneNumber}" is not valid`)
+	if (!parts)
+		throw new DrUtilsError('FORMAT_PHONE_FAILED', 'Cannot format: not a valid DR phone number.')
 
-	const areaCode = matches[1]
-	const prefix = matches[2]
-	const line = matches[3]
+	const { areaCode, prefix, line } = parts
 
 	if (!international) {
 		return `(${areaCode}) ${prefix}-${line}`

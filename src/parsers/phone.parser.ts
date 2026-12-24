@@ -1,20 +1,11 @@
-import {
-	PHONE_NUMBER_EXTRACT_REGEX,
-	PHONE_NUMBER_VALID_REGEX,
-} from '@/constants/phone-number.regex'
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { matchPhoneNumber, PhoneNumberParts } from '@/internal/phone'
 import { ParsedPhoneNumber } from '@/types/parsed-phone-number.type'
 
-function extractParts(phoneNumber: string): [string, string, string] {
-	const digits = phoneNumber.replace(PHONE_NUMBER_EXTRACT_REGEX, '')
-	const matches = digits.match(PHONE_NUMBER_VALID_REGEX)
-	if (!matches)
-		throw new DrUtilsError(
-			'INVALID_PHONE',
-			`Phone number "${phoneNumber}" is not a valid DR phone number.`,
-		)
-	const [, areaCode, prefix, line] = matches as [string, string, string, string]
-	return [areaCode, prefix, line]
+function extractParts(phoneNumber: string): PhoneNumberParts {
+	const parts = matchPhoneNumber(phoneNumber)
+	if (!parts) throw new DrUtilsError('INVALID_PHONE', 'Not a valid DR phone number.')
+	return parts
 }
 
 /**
@@ -24,7 +15,7 @@ function extractParts(phoneNumber: string): [string, string, string] {
  * @throws {DrUtilsError} if the phone number is not a valid DR number
  */
 export function normalizePhoneNumber(phoneNumber: string): string {
-	const [areaCode, prefix, line] = extractParts(phoneNumber)
+	const { areaCode, prefix, line } = extractParts(phoneNumber)
 	return `${areaCode}${prefix}${line}`
 }
 
@@ -35,7 +26,7 @@ export function normalizePhoneNumber(phoneNumber: string): string {
  * @throws {DrUtilsError} if the phone number is not a valid DR number
  */
 export function parsePhoneNumber(phoneNumber: string): ParsedPhoneNumber {
-	const [areaCode, prefix, line] = extractParts(phoneNumber)
+	const { areaCode, prefix, line } = extractParts(phoneNumber)
 	return {
 		areaCode,
 		prefix,
