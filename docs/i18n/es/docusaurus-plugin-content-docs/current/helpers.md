@@ -177,7 +177,7 @@ Descuentos mensuales de nómina para empleados asalariados. Todos los montos en 
 Los valores por defecto son:
 
 - **TSS:** tasas de la Ley 87-01 y topes basados en el salario mínimo cotizable de RD$23,223.00 (`TSS_MINIMUM_WAGE`, vigente desde el 1 de febrero de 2026).
-- **ISR:** la escala del ejercicio fiscal **2027** (`ISR_SCALE_2027`, Ley 30-26). Los ingresos de hasta RD$480,000.00 al año están exentos. Para montos de 2026, pasa `ISR_SCALE_2026` (exento hasta RD$416,220.00).
+- **ISR:** la escala del ejercicio fiscal **2027** (Ley 30-26). Los ingresos de hasta RD$480,000.00 al año están exentos. Pasa `year` para 2021 a 2026 (exento hasta RD$416,220.00).
 
 Cuando cambien los valores, pásalos como opciones hasta que la librería se actualice. Estas funciones son estimaciones y no constituyen asesoría fiscal.
 :::
@@ -210,23 +210,35 @@ calculateTSS(50_000)
 
 ### `calculateISR`
 
-ISR anual para un ingreso anual gravable (ingreso después de la TSS). Pasa un `ISRBracket[]` propio como segundo argumento para usar otra escala.
+Impuesto sobre la renta de un ingreso gravable (después de la TSS), mensual por defecto. Un ingreso mensual se multiplica por 12, se le aplica la escala anual y se divide entre 12, igual que la [calculadora de retenciones de la DGII](https://dgii.gov.do/app/WebApps/ConsultasWeb2/ConsultasWeb/calculadoras/retenciones.aspx).
+
+| Parámetro        | Tipo                    | Por defecto | Descripción                                                      |
+| ---------------- | ----------------------- | ----------- | ---------------------------------------------------------------- |
+| `taxableIncome`  | `number`                | —           | Ingreso después de la TSS, para el `period` indicado             |
+| `options.period` | `'monthly' \| 'annual'` | `'monthly'` | Período tanto del ingreso como del impuesto retornado            |
+| `options.year`   | `ISRYear` (2021–2027)   | `2027`      | Año fiscal de la escala                                          |
+| `options.scale`  | `ISRBracket[]`          | —           | Escala anual personalizada. Tiene prioridad sobre `options.year` |
 
 ```ts
-import { calculateISR, ISR_SCALE_2026 } from 'dr-utils'
+import { calculateISR } from 'dr-utils'
 
-calculateISR(480_000)                  // 0 — exento
-calculateISR(500_000)                  // 3000
-calculateISR(500_000, ISR_SCALE_2026)  // 12567
+calculateISR(50_000)                                      // 1500
+calculateISR(50_000, { year: 2026 })                      // 2297.25
+calculateISR(500_000, { period: 'annual' })               // 3000
+calculateISR(500_000, { period: 'annual', year: 2026 })   // 12567
 ```
+
+Con `period: 'annual'` el resultado es el impuesto del año completo. La calculadora de la DGII siempre muestra la retención mensual, incluso para un ingreso anual. Las escalas se exportan como `ISR_SCALES`, por año.
 
 ### `calculateNetSalary`
 
-Salario neto mensual: bruto menos AFP, SFS y la retención de ISR. La retención es el ISR sobre (bruto − TSS) × 12, dividido entre 12. Acepta las opciones de `calculateTSS` más `isrScale`.
+Salario neto mensual: bruto menos AFP, SFS y la retención de ISR. La retención es el ISR sobre (bruto − TSS) × 12, dividido entre 12. Acepta las opciones de `calculateTSS` más `year` e `isrScale`. `year` solo selecciona la escala de ISR: para años anteriores, pasa también el `minimumWage` vigente, que define los topes de la TSS.
 
 ```ts
 import { calculateNetSalary } from 'dr-utils'
 
 calculateNetSalary(50_000)
 // { gross: 50000, afp: 1435, sfs: 1520, isr: 1056.75, totalDeductions: 4011.75, net: 45988.25 }
+
+calculateNetSalary(50_000, { year: 2026 }).isr // 1854
 ```

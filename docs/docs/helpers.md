@@ -177,7 +177,7 @@ Monthly payroll deductions for salaried employees. All amounts are DOP, rounded 
 The defaults are:
 
 - **TSS:** rates under Ley 87-01, and caps based on the minimum contributory wage of RD$23,223.00 (`TSS_MINIMUM_WAGE`, effective February 1, 2026).
-- **ISR:** the scale for fiscal year **2027** (`ISR_SCALE_2027`, Ley 30-26). Income up to RD$480,000.00 a year is exempt. For 2026 amounts, pass `ISR_SCALE_2026` (exempt up to RD$416,220.00).
+- **ISR:** the scale for fiscal year **2027** (Ley 30-26). Income up to RD$480,000.00 a year is exempt. Pass `year` for 2021 to 2026 (exempt up to RD$416,220.00).
 
 When values change, pass them as options until the library is updated. These helpers are estimates and are not tax advice.
 :::
@@ -210,23 +210,35 @@ calculateTSS(50_000)
 
 ### `calculateISR`
 
-Annual income tax for an annual taxable income (income after TSS). Pass a custom `ISRBracket[]` as the second argument to use a different scale.
+Income tax on a taxable income (income after TSS), monthly by default. A monthly income is multiplied by 12, taxed with the annual scale and divided by 12, like [DGII's withholding calculator](https://dgii.gov.do/app/WebApps/ConsultasWeb2/ConsultasWeb/calculadoras/retenciones.aspx).
+
+| Parameter        | Type                    | Default     | Description                                               |
+| ---------------- | ----------------------- | ----------- | --------------------------------------------------------- |
+| `taxableIncome`  | `number`                | —           | Income after TSS, for the given `period`                  |
+| `options.period` | `'monthly' \| 'annual'` | `'monthly'` | Period of both the income and the returned tax            |
+| `options.year`   | `ISRYear` (2021–2027)   | `2027`      | Fiscal year of the scale                                  |
+| `options.scale`  | `ISRBracket[]`          | —           | Custom annual scale. Takes precedence over `options.year` |
 
 ```ts
-import { calculateISR, ISR_SCALE_2026 } from 'dr-utils'
+import { calculateISR } from 'dr-utils'
 
-calculateISR(480_000)                  // 0 — exempt
-calculateISR(500_000)                  // 3000
-calculateISR(500_000, ISR_SCALE_2026)  // 12567
+calculateISR(50_000)                                      // 1500
+calculateISR(50_000, { year: 2026 })                      // 2297.25
+calculateISR(500_000, { period: 'annual' })               // 3000
+calculateISR(500_000, { period: 'annual', year: 2026 })   // 12567
 ```
+
+With `period: 'annual'` the result is the tax for the whole year. DGII's calculator always shows the monthly withholding, even for an annual income. The scales are exported as `ISR_SCALES`, keyed by year.
 
 ### `calculateNetSalary`
 
-Monthly net salary: gross minus AFP, SFS and the ISR withholding. The ISR withholding is the ISR on (gross − TSS) × 12, divided by 12. Accepts the `calculateTSS` options plus `isrScale`.
+Monthly net salary: gross minus AFP, SFS and the ISR withholding. The ISR withholding is the ISR on (gross − TSS) × 12, divided by 12. Accepts the `calculateTSS` options plus `year` and `isrScale`. `year` only selects the ISR scale: for past years, also pass the `minimumWage` in effect, which sets the TSS caps.
 
 ```ts
 import { calculateNetSalary } from 'dr-utils'
 
 calculateNetSalary(50_000)
 // { gross: 50000, afp: 1435, sfs: 1520, isr: 1056.75, totalDeductions: 4011.75, net: 45988.25 }
+
+calculateNetSalary(50_000, { year: 2026 }).isr // 1854
 ```
