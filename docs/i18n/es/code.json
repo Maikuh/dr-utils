@@ -1,0 +1,26 @@
+{
+  "homepage.tagline": {
+    "message": "Utilidades de TypeScript sin dependencias para la República Dominicana"
+  },
+  "homepage.getStarted": {
+    "message": "Comenzar"
+  },
+  "homepage.validators.title": {
+    "message": "Validadores"
+  },
+  "homepage.validators.description": {
+    "message": "Valida cédulas, RNC, NCF, números de teléfono y placas dominicanas con los algoritmos oficiales de dígito verificador y datos de la DGII."
+  },
+  "homepage.formatters.title": {
+    "message": "Formateadores y máscaras"
+  },
+  "homepage.formatters.description": {
+    "message": "Formatea identificadores con o sin guiones, muestra montos en pesos dominicanos y oculta los dígitos sensibles de cédulas, RNC y teléfonos."
+  },
+  "homepage.helpers.title": {
+    "message": "Parsers y helpers"
+  },
+  "homepage.helpers.description": {
+    "message": "Convierte identificadores en objetos estructurados, escribe montos en palabras y calcula ITBIS, TSS e ISR."
+  }
+}
