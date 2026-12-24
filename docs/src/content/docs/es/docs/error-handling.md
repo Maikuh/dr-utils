@@ -2,7 +2,7 @@
 title: Manejo de errores
 ---
 
-Todas las funciones que lanzan excepciones en v3 generan un `DrUtilsError` en lugar de un `Error` genérico. Puedes importarlo desde `dr-utils/errors` y distinguir por su campo `.code`.
+Todas las funciones que lanzan excepciones generan un `DrUtilsError` en lugar de un `Error` genérico. Puedes importarlo desde `dr-utils/errors` y distinguir por su campo `.code`.
 
 ```ts
 import { parseCedula } from 'dr-utils'

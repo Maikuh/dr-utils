@@ -2,7 +2,7 @@
 title: Error Handling
 ---
 
-All throwing functions in v3 raise a `DrUtilsError` instead of a plain `Error`. You can import it from `dr-utils/errors` and match on its `.code` field for structured handling.
+All throwing functions raise a `DrUtilsError` instead of a plain `Error`. You can import it from `dr-utils/errors` and match on its `.code` field for structured handling.
 
 ```ts
 import { parseCedula } from 'dr-utils'

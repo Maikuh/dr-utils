@@ -23,15 +23,29 @@ export default defineConfig({
 			// The `docs/` prefix keeps the URLs already published in the README and on npm.
 			sidebar: [
 				'docs/intro',
-				'docs/validators',
-				'docs/schemas',
-				'docs/formatters',
-				'docs/parsers',
-				'docs/masks',
-				'docs/helpers',
-				'docs/ecf',
+				{
+					label: 'Identifiers',
+					translations: { es: 'Identificadores' },
+					items: [
+						'docs/validators',
+						'docs/schemas',
+						'docs/formatters',
+						'docs/parsers',
+						'docs/masks',
+					],
+				},
+				{
+					label: 'Taxes & data',
+					translations: { es: 'Impuestos y datos' },
+					items: ['docs/helpers', 'docs/ecf'],
+				},
 				'docs/error-handling',
-				'docs/migration',
+				{
+					label: 'Migration',
+					translations: { es: 'Migración' },
+					collapsed: true,
+					items: ['docs/migration', 'docs/migration/v4', 'docs/migration/v3', 'docs/migration/v2'],
+				},
 			],
 			plugins: [starlightLinksValidator()],
 		}),
