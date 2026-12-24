@@ -192,11 +192,13 @@ Employee deductions and employer contributions, with each contribution capped at
 | SFS (health)            | 3.04%    | 7.09%                     | 10 × wage = RD$232,230 |
 | SRL (occupational risk) | —        | 1.10% default (`srlRate`) | 4 × wage = RD$92,892   |
 
-| Parameter             | Type     | Default            | Description                                    |
-| --------------------- | -------- | ------------------ | ---------------------------------------------- |
-| `monthlySalary`       | `number` | —                  | Gross monthly salary                           |
-| `options.minimumWage` | `number` | `TSS_MINIMUM_WAGE` | Minimum contributory wage used for the caps    |
-| `options.srlRate`     | `number` | `0.011`            | Employer SRL rate for the company's risk class |
+| Parameter             | Type                      | Default | Description                                                        |
+| --------------------- | ------------------------- | ------- | ------------------------------------------------------------------ |
+| `monthlySalary`       | `number`                  | —       | Gross monthly salary                                               |
+| `options.year`        | `PayrollYear` (2021–2027) | `2027`  | Year whose caps apply                                              |
+| `options.month`       | `number` (1–12)           | `12`    | Month, for years when the caps changed                             |
+| `options.minimumWage` | `number`                  | —       | Custom wage for the caps. Takes precedence over `year` and `month` |
+| `options.srlRate`     | `number`                  | `0.011` | Employer SRL rate for the company's risk class                     |
 
 ```ts
 import { calculateTSS } from 'dr-utils'
@@ -208,16 +210,35 @@ calculateTSS(50_000)
 // }
 ```
 
+The caps change when TSS updates the minimum contributory wage, often mid-year. Without `month`, the caps in effect in December apply. 2027 uses the February 2026 wage until TSS updates it. The same contribution rates are applied to every year.
+
+| Effective from | Wage (RD$) |
+| -------------- | ---------- |
+| January 2021   | 13,482.00  |
+| August 2021    | 15,600.00  |
+| January 2022   | 16,262.50  |
+| April 2023     | 18,702.00  |
+| February 2024  | 19,352.50  |
+| April 2025     | 21,674.80  |
+| February 2026  | 23,223.00  |
+
+```ts
+calculateTSS(300_000, { year: 2025, month: 1 }).employee.sfs  // 5883.16
+calculateTSS(300_000, { year: 2025, month: 6 }).employee.sfs  // 6589.14
+```
+
+The table is exported as `TSS_MINIMUM_WAGES`. Source: [SIPEN's dataset](https://datos.gob.do/dataset/salario-minimo-cotizable) and the TSS resolutions.
+
 ### `calculateISR`
 
 Income tax on a taxable income (income after TSS), monthly by default. A monthly income is multiplied by 12, taxed with the annual scale and divided by 12, like [DGII's withholding calculator](https://dgii.gov.do/app/WebApps/ConsultasWeb2/ConsultasWeb/calculadoras/retenciones.aspx).
 
-| Parameter        | Type                    | Default     | Description                                               |
-| ---------------- | ----------------------- | ----------- | --------------------------------------------------------- |
-| `taxableIncome`  | `number`                | —           | Income after TSS, for the given `period`                  |
-| `options.period` | `'monthly' \| 'annual'` | `'monthly'` | Period of both the income and the returned tax            |
-| `options.year`   | `ISRYear` (2021–2027)   | `2027`      | Fiscal year of the scale                                  |
-| `options.scale`  | `ISRBracket[]`          | —           | Custom annual scale. Takes precedence over `options.year` |
+| Parameter        | Type                      | Default     | Description                                               |
+| ---------------- | ------------------------- | ----------- | --------------------------------------------------------- |
+| `taxableIncome`  | `number`                  | —           | Income after TSS, for the given `period`                  |
+| `options.period` | `'monthly' \| 'annual'`   | `'monthly'` | Period of both the income and the returned tax            |
+| `options.year`   | `PayrollYear` (2021–2027) | `2027`      | Fiscal year of the scale                                  |
+| `options.scale`  | `ISRBracket[]`            | —           | Custom annual scale. Takes precedence over `options.year` |
 
 ```ts
 import { calculateISR } from 'dr-utils'
@@ -232,7 +253,7 @@ With `period: 'annual'` the result is the tax for the whole year. DGII's calcula
 
 ### `calculateNetSalary`
 
-Monthly net salary: gross minus AFP, SFS and the ISR withholding. The ISR withholding is the ISR on (gross − TSS) × 12, divided by 12. Accepts the `calculateTSS` options plus `year` and `isrScale`. `year` only selects the ISR scale: for past years, also pass the `minimumWage` in effect, which sets the TSS caps.
+Monthly net salary: gross minus AFP, SFS and the ISR withholding. The ISR withholding is the ISR on (gross − TSS) × 12, divided by 12. Accepts the `calculateTSS` options plus `isrScale`. `year` selects both the ISR scale and the TSS caps, and `month` the caps within that year.
 
 ```ts
 import { calculateNetSalary } from 'dr-utils'
@@ -240,5 +261,6 @@ import { calculateNetSalary } from 'dr-utils'
 calculateNetSalary(50_000)
 // { gross: 50000, afp: 1435, sfs: 1520, isr: 1056.75, totalDeductions: 4011.75, net: 45988.25 }
 
-calculateNetSalary(50_000, { year: 2026 }).isr // 1854
+calculateNetSalary(50_000, { year: 2026 }).isr             // 1854
+calculateNetSalary(300_000, { year: 2025, month: 1 }).net  // 225547.19
 ```

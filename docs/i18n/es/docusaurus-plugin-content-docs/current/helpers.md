@@ -192,11 +192,13 @@ Descuentos del empleado y aportes del empleador, con cada aporte limitado a un m
 | SFS (salud)             | 3.04%    | 7.09%                         | 10 × salario = RD$232,230 |
 | SRL (riesgos laborales) | —        | 1.10% por defecto (`srlRate`) | 4 × salario = RD$92,892   |
 
-| Parámetro             | Tipo     | Por defecto        | Descripción                                         |
-| --------------------- | -------- | ------------------ | --------------------------------------------------- |
-| `monthlySalary`       | `number` | —                  | Salario bruto mensual                               |
-| `options.minimumWage` | `number` | `TSS_MINIMUM_WAGE` | Salario mínimo cotizable usado para los topes       |
-| `options.srlRate`     | `number` | `0.011`            | Tasa SRL del empleador según su categoría de riesgo |
+| Parámetro             | Tipo                      | Por defecto | Descripción                                                                  |
+| --------------------- | ------------------------- | ----------- | ---------------------------------------------------------------------------- |
+| `monthlySalary`       | `number`                  | —           | Salario bruto mensual                                                        |
+| `options.year`        | `PayrollYear` (2021–2027) | `2027`      | Año cuyos topes se aplican                                                   |
+| `options.month`       | `number` (1–12)           | `12`        | Mes, para los años en que cambiaron los topes                                |
+| `options.minimumWage` | `number`                  | —           | Salario personalizado para los topes. Tiene prioridad sobre `year` y `month` |
+| `options.srlRate`     | `number`                  | `0.011`     | Tasa SRL del empleador según su categoría de riesgo                          |
 
 ```ts
 import { calculateTSS } from 'dr-utils'
@@ -208,16 +210,35 @@ calculateTSS(50_000)
 // }
 ```
 
+Los topes cambian cuando la TSS actualiza el salario mínimo cotizable, a menudo a mitad de año. Sin `month`, se aplican los topes vigentes en diciembre. 2027 usa el salario de febrero de 2026 hasta que la TSS lo actualice. Se aplican las mismas tasas de cotización a todos los años.
+
+| Vigente desde | Salario (RD$) |
+| ------------- | ------------- |
+| Enero 2021    | 13,482.00     |
+| Agosto 2021   | 15,600.00     |
+| Enero 2022    | 16,262.50     |
+| Abril 2023    | 18,702.00     |
+| Febrero 2024  | 19,352.50     |
+| Abril 2025    | 21,674.80     |
+| Febrero 2026  | 23,223.00     |
+
+```ts
+calculateTSS(300_000, { year: 2025, month: 1 }).employee.sfs  // 5883.16
+calculateTSS(300_000, { year: 2025, month: 6 }).employee.sfs  // 6589.14
+```
+
+La tabla se exporta como `TSS_MINIMUM_WAGES`. Fuente: [conjunto de datos de la SIPEN](https://datos.gob.do/dataset/salario-minimo-cotizable) y las resoluciones de la TSS.
+
 ### `calculateISR`
 
 Impuesto sobre la renta de un ingreso gravable (después de la TSS), mensual por defecto. Un ingreso mensual se multiplica por 12, se le aplica la escala anual y se divide entre 12, igual que la [calculadora de retenciones de la DGII](https://dgii.gov.do/app/WebApps/ConsultasWeb2/ConsultasWeb/calculadoras/retenciones.aspx).
 
-| Parámetro        | Tipo                    | Por defecto | Descripción                                                      |
-| ---------------- | ----------------------- | ----------- | ---------------------------------------------------------------- |
-| `taxableIncome`  | `number`                | —           | Ingreso después de la TSS, para el `period` indicado             |
-| `options.period` | `'monthly' \| 'annual'` | `'monthly'` | Período tanto del ingreso como del impuesto retornado            |
-| `options.year`   | `ISRYear` (2021–2027)   | `2027`      | Año fiscal de la escala                                          |
-| `options.scale`  | `ISRBracket[]`          | —           | Escala anual personalizada. Tiene prioridad sobre `options.year` |
+| Parámetro        | Tipo                      | Por defecto | Descripción                                                      |
+| ---------------- | ------------------------- | ----------- | ---------------------------------------------------------------- |
+| `taxableIncome`  | `number`                  | —           | Ingreso después de la TSS, para el `period` indicado             |
+| `options.period` | `'monthly' \| 'annual'`   | `'monthly'` | Período tanto del ingreso como del impuesto retornado            |
+| `options.year`   | `PayrollYear` (2021–2027) | `2027`      | Año fiscal de la escala                                          |
+| `options.scale`  | `ISRBracket[]`            | —           | Escala anual personalizada. Tiene prioridad sobre `options.year` |
 
 ```ts
 import { calculateISR } from 'dr-utils'
@@ -232,7 +253,7 @@ Con `period: 'annual'` el resultado es el impuesto del año completo. La calcula
 
 ### `calculateNetSalary`
 
-Salario neto mensual: bruto menos AFP, SFS y la retención de ISR. La retención es el ISR sobre (bruto − TSS) × 12, dividido entre 12. Acepta las opciones de `calculateTSS` más `year` e `isrScale`. `year` solo selecciona la escala de ISR: para años anteriores, pasa también el `minimumWage` vigente, que define los topes de la TSS.
+Salario neto mensual: bruto menos AFP, SFS y la retención de ISR. La retención es el ISR sobre (bruto − TSS) × 12, dividido entre 12. Acepta las opciones de `calculateTSS` más `isrScale`. `year` selecciona tanto la escala de ISR como los topes de la TSS, y `month` los topes dentro de ese año.
 
 ```ts
 import { calculateNetSalary } from 'dr-utils'
@@ -240,5 +261,6 @@ import { calculateNetSalary } from 'dr-utils'
 calculateNetSalary(50_000)
 // { gross: 50000, afp: 1435, sfs: 1520, isr: 1056.75, totalDeductions: 4011.75, net: 45988.25 }
 
-calculateNetSalary(50_000, { year: 2026 }).isr // 1854
+calculateNetSalary(50_000, { year: 2026 }).isr             // 1854
+calculateNetSalary(300_000, { year: 2025, month: 1 }).net  // 225547.19
 ```
