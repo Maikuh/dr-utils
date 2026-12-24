@@ -1,0 +1,28 @@
+---
+title: dr-utils
+description: Utilidades de TypeScript sin dependencias para la República Dominicana
+template: splash
+hero:
+  tagline: Utilidades de TypeScript sin dependencias para la República Dominicana
+  actions:
+    - text: Comenzar
+      link: /dr-utils/es/docs/intro/
+      icon: right-arrow
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<CardGrid>
+	<Card title="Validadores">
+		Valida cédulas, RNC, NCF, números de teléfono y placas dominicanas con los algoritmos oficiales
+		de dígito verificador y datos de la DGII.
+	</Card>
+	<Card title="Formateadores y máscaras">
+		Formatea identificadores con o sin guiones, muestra montos en pesos dominicanos y oculta los
+		dígitos sensibles de cédulas, RNC y teléfonos.
+	</Card>
+	<Card title="Parsers y helpers">
+		Convierte identificadores en objetos estructurados, escribe montos en palabras y calcula ITBIS,
+		TSS e ISR.
+	</Card>
+</CardGrid>
