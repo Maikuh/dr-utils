@@ -42,9 +42,9 @@ applyItbis(100)     // 118
 
 About 0.01% of real cédulas don't match the Luhn algorithm, so `validateCedula` rejects them. See [Getting Started](https://maikuh.github.io/dr-utils/docs/intro) for details.
 
-## Migrating from v2
+## Migrating from an older version
 
-See the [migration guide](https://maikuh.github.io/dr-utils/docs/migration) for breaking changes and new features in v3.
+See the [migration guides](https://maikuh.github.io/dr-utils/docs/migration) for the breaking changes in each major version.
 
 ## Contributing
 
