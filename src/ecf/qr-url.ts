@@ -17,6 +17,8 @@ const QR_URL =
 const SECURITY_CODE = /^[A-Za-z\d+/]{6}$/
 const TOTAL = /^\d{1,16}(\.\d{1,2})?$/
 const MAX_TOTAL = 1e16
+// Minor expenses and payments abroad have no RNCComprador in DGII's schema
+const TYPES_WITHOUT_BUYER_RNC = ['43', '47']
 
 function normalizeENCF(encf: string): string | undefined {
 	const normalized = normalizeNCF(encf)
@@ -49,6 +51,7 @@ function toDateParam(
 /**
  * Builds the DGII verification URL that goes in the QR code of a printed e-CF.
  * Consumer invoices (type 32) under RD$250,000 get DGII's shorter URL, without the buyer and dates.
+ * `buyerRNC` is also ignored for types 43 and 47, which don't have one.
  * @param data {ECFQrData} the e-CF's data, as it appears in the signed XML
  * @returns {string} the URL to encode in the QR code
  * @throws {DrUtilsError} if a value is invalid, or a date is missing when the e-CF needs it
@@ -79,13 +82,14 @@ export function buildECFQrUrl(data: ECFQrData): string {
 		)
 
 	const total = roundTo(data.total)
-	const isConsumerSummary = encf.slice(1, 3) === '32' && total < ECF_CONSUMER_SUMMARY_LIMIT
+	const type = encf.slice(1, 3)
+	const isConsumerSummary = type === '32' && total < ECF_CONSUMER_SUMMARY_LIMIT
 	const params: [name: string, value: string][] = [['RncEmisor', issuerRNC]]
 
 	if (isConsumerSummary) {
 		params.push(['ENCF', encf], ['MontoTotal', total.toFixed(2)])
 	} else {
-		if (data.buyerRNC)
+		if (data.buyerRNC && !TYPES_WITHOUT_BUYER_RNC.includes(type))
 			params.push([
 				'RncComprador',
 				required(normalizeTaxId(data.buyerRNC), 'INVALID_RNC', 'Not a valid buyerRNC.'),

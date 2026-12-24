@@ -27,16 +27,16 @@ buildECFQrUrl({
 
 Consumer invoices (type 32) under RD$250,000 use a different, shorter URL. It's chosen automatically, and `buyerRNC`, `issueDate` and `signedAt` aren't needed for them.
 
-| Option         | Type                                        | Description                                         |
-| -------------- | ------------------------------------------- | --------------------------------------------------- |
-| `issuerRNC`    | `string`                                    | RNC or cédula. Only the number of digits is checked |
-| `buyerRNC`     | `string`                                    | Optional. Leave it out if the e-CF has no buyer     |
-| `encf`         | `string`                                    | The e-NCF                                           |
-| `issueDate`    | `Date \| string`                            | `dd-MM-yyyy` if it's a string                       |
-| `total`        | `number`                                    | `MontoTotal` in DOP                                 |
-| `signedAt`     | `Date \| string`                            | `dd-MM-yyyy HH:mm:ss` if it's a string              |
-| `securityCode` | `string`                                    | See [`getSecurityCode`](#getsecuritycode)           |
-| `environment`  | `'production' \| 'certification' \| 'test'` | Defaults to `'production'`                          |
+| Option         | Type                                        | Description                                                                  |
+| -------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `issuerRNC`    | `string`                                    | RNC or cédula. Only the number of digits is checked                          |
+| `buyerRNC`     | `string`                                    | Optional. Leave it out if the e-CF has no buyer. Ignored for types 43 and 47 |
+| `encf`         | `string`                                    | The e-NCF                                                                    |
+| `issueDate`    | `Date \| string`                            | `dd-MM-yyyy` if it's a string                                                |
+| `total`        | `number`                                    | `MontoTotal` in DOP                                                          |
+| `signedAt`     | `Date \| string`                            | `dd-MM-yyyy HH:mm:ss` if it's a string                                       |
+| `securityCode` | `string`                                    | See [`getSecurityCode`](#getsecuritycode)                                    |
+| `environment`  | `'production' \| 'certification' \| 'test'` | Defaults to `'production'`                                                   |
 
 ## `parseECFQrUrl`
 

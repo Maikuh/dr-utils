@@ -27,16 +27,16 @@ buildECFQrUrl({
 
 Las facturas de consumo (tipo 32) menores a RD$250,000 usan una URL distinta y más corta. Se elige automáticamente, y para ellas no hacen falta `buyerRNC`, `issueDate` ni `signedAt`.
 
-| Opción         | Tipo                                        | Descripción                                                          |
-| -------------- | ------------------------------------------- | -------------------------------------------------------------------- |
-| `issuerRNC`    | `string`                                    | RNC o cédula del emisor. Solo se valida la cantidad de dígitos       |
-| `buyerRNC`     | `string`                                    | RNC o cédula del comprador. Opcional: omítelo si el e-CF no lo tiene |
-| `encf`         | `string`                                    | El e-NCF                                                             |
-| `issueDate`    | `Date \| string`                            | Fecha de emisión, `dd-MM-yyyy` si es string                          |
-| `total`        | `number`                                    | `MontoTotal` en DOP                                                  |
-| `signedAt`     | `Date \| string`                            | Fecha de firma, `dd-MM-yyyy HH:mm:ss` si es string                   |
-| `securityCode` | `string`                                    | Ver [`getSecurityCode`](#getsecuritycode)                            |
-| `environment`  | `'production' \| 'certification' \| 'test'` | Por defecto `'production'`                                           |
+| Opción         | Tipo                                        | Descripción                                                                                          |
+| -------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `issuerRNC`    | `string`                                    | RNC o cédula del emisor. Solo se valida la cantidad de dígitos                                       |
+| `buyerRNC`     | `string`                                    | RNC o cédula del comprador. Opcional: omítelo si el e-CF no lo tiene. Se ignora en los tipos 43 y 47 |
+| `encf`         | `string`                                    | El e-NCF                                                                                             |
+| `issueDate`    | `Date \| string`                            | Fecha de emisión, `dd-MM-yyyy` si es string                                                          |
+| `total`        | `number`                                    | `MontoTotal` en DOP                                                                                  |
+| `signedAt`     | `Date \| string`                            | Fecha de firma, `dd-MM-yyyy HH:mm:ss` si es string                                                   |
+| `securityCode` | `string`                                    | Ver [`getSecurityCode`](#getsecuritycode)                                                            |
+| `environment`  | `'production' \| 'certification' \| 'test'` | Por defecto `'production'`                                                                           |
 
 ## `parseECFQrUrl`
 

@@ -48,6 +48,12 @@ describe('buildECFQrUrl', () => {
 		expect(buildECFQrUrl({ ...invoice, buyerRNC: undefined })).not.toContain('RncComprador')
 	})
 
+	it.each(['E430000000001', 'E470000000001'])('ignores the buyer for %s', (encf) => {
+		expect(buildECFQrUrl({ ...invoice, encf })).toBe(
+			buildECFQrUrl({ ...invoice, encf, buyerRNC: undefined }),
+		)
+	})
+
 	it('supports the test and certification environments', () => {
 		expect(buildECFQrUrl({ ...invoice, environment: 'test' })).toContain('.do/testecf/')
 		expect(buildECFQrUrl({ ...consumer, environment: 'certification' })).toContain('.do/certecf/')
