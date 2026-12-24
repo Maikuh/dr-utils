@@ -39,8 +39,8 @@ export interface ISRBracket {
 }
 
 /**
- * DGII annual income tax (ISR) scale for salaried individuals, in effect until fiscal year 2026.
- * Income up to RD$416,220.00 is exempt. Pass it to the ISR functions to calculate 2026 amounts.
+ * DGII annual income tax (ISR) scale for salaried individuals, unchanged from fiscal year 2021 to 2026.
+ * Income up to RD$416,220.00 is exempt.
  */
 export const ISR_SCALE_2026: readonly ISRBracket[] = [
 	{ over: 416_220.01, rate: 0.15, fixed: 0 },
@@ -58,3 +58,16 @@ export const ISR_SCALE_2027: readonly ISRBracket[] = [
 	{ over: 910_000.01, rate: 0.25, fixed: 75_750 },
 	{ over: 4_800_000.01, rate: 0.27, fixed: 1_048_250 },
 ]
+
+export type ISRYear = 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027
+
+/** ISR scale of each supported fiscal year. */
+export const ISR_SCALES: Readonly<Record<ISRYear, readonly ISRBracket[]>> = {
+	2021: ISR_SCALE_2026,
+	2022: ISR_SCALE_2026,
+	2023: ISR_SCALE_2026,
+	2024: ISR_SCALE_2026,
+	2025: ISR_SCALE_2026,
+	2026: ISR_SCALE_2026,
+	2027: ISR_SCALE_2027,
+}

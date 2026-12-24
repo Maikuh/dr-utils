@@ -1,6 +1,7 @@
-import { ISR_SCALE_2026, ISR_SCALE_2027, TSS_MINIMUM_WAGE } from '@/constants/payroll.constant'
+import { ISR_SCALE_2026, ISR_SCALES, TSS_MINIMUM_WAGE } from '@/constants/payroll.constant'
 import { DrUtilsError } from '@/errors/dr-utils-error'
-import { calculateISR, calculateNetSalary, calculateTSS } from './payroll'
+import { expectErrorCode } from '../../test/expect-error-code'
+import { calculateISR, calculateNetSalary, calculateTSS, ISROptions } from './payroll'
 
 describe('calculateTSS', () => {
 	it('applies employee and employer rates below the caps', () => {
@@ -53,49 +54,74 @@ describe('calculateTSS', () => {
 })
 
 describe('calculateISR', () => {
+	const annual2026 = { period: 'annual', year: 2026 } as const
+	const annual2027 = { period: 'annual', year: 2027 } as const
+
 	it('is zero up to the exempt threshold', () => {
 		expect(calculateISR(0)).toBe(0)
-		expect(calculateISR(480_000)).toBe(0)
-		expect(calculateISR(416_220, ISR_SCALE_2026)).toBe(0)
+		expect(calculateISR(480_000, annual2027)).toBe(0)
+		expect(calculateISR(416_220, annual2026)).toBe(0)
 	})
 
 	it('applies each bracket of the 2026 scale', () => {
-		expect(calculateISR(500_000, ISR_SCALE_2026)).toBe(12_567) // 15% of the excess over 416,220.01
-		expect(calculateISR(700_000, ISR_SCALE_2026)).toBe(46_350.2) // 31,216 + 20% over 624,329.01
-		expect(calculateISR(1_000_000, ISR_SCALE_2026)).toBe(112_995.25) // 79,776 + 25% over 867,123.01
+		expect(calculateISR(500_000, annual2026)).toBe(12_567) // 15% of the excess over 416,220.01
+		expect(calculateISR(700_000, annual2026)).toBe(46_350.2) // 31,216 + 20% over 624,329.01
+		expect(calculateISR(1_000_000, annual2026)).toBe(112_995.25) // 79,776 + 25% over 867,123.01
 	})
 
-	it('applies each bracket of the 2027 scale by default', () => {
-		expect(calculateISR(500_000)).toBe(3000) // 15% of the excess over 480,000.01
-		expect(calculateISR(700_000)).toBe(33_750) // 30,750 + 20% over 685,000.01
-		expect(calculateISR(1_000_000)).toBe(98_250) // 75,750 + 25% over 910,000.01
-		expect(calculateISR(5_000_000)).toBe(1_102_250) // 1,048,250 + 27% over 4,800,000.01
+	it('applies each bracket of the 2027 scale', () => {
+		expect(calculateISR(500_000, annual2027)).toBe(3000) // 15% of the excess over 480,000.01
+		expect(calculateISR(700_000, annual2027)).toBe(33_750) // 30,750 + 20% over 685,000.01
+		expect(calculateISR(1_000_000, annual2027)).toBe(98_250) // 75,750 + 25% over 910,000.01
+		expect(calculateISR(5_000_000, annual2027)).toBe(1_102_250) // 1,048,250 + 27% over 4,800,000.01
+	})
+
+	// Expected values were read from DGII's withholding calculator on 2026-12-24
+	describe.each([2021, 2022, 2023, 2024, 2025, 2026] as const)("DGII's calculator, %d", (year) => {
+		it.each([
+			[30_000, 0],
+			[34_685, 0],
+			[34_700.55, 2.33],
+			[50_000, 2297.25],
+			[52_027.42, 2601.33],
+			[60_000, 4195.85],
+			[90_000, 11_082.94],
+		])('withholds the expected ISR from a monthly %d', (income, expected) => {
+			expect(calculateISR(income, { year })).toBe(expected)
+		})
+	})
+
+	it('defaults to a monthly income and the 2027 scale', () => {
+		expect(calculateISR(50_000)).toBe(1500)
+		expect(calculateISR(50_000)).toBe(calculateISR(50_000, { period: 'monthly', year: 2027 }))
+	})
+
+	it.each(Object.entries(ISR_SCALES))(
+		'has fixed amounts matching the brackets below in %s',
+		(_year, scale) => {
+			for (let i = 1; i < scale.length; i++) {
+				const below = scale[i - 1]!
+				const owed = below.fixed + (scale[i]!.over - below.over) * below.rate
+				// DGII publishes whole pesos, up to RD$1.20 off until 2026
+				expect(Math.abs(scale[i]!.fixed - owed)).toBeLessThan(2)
+			}
+		},
+	)
+
+	it('prefers a custom scale over the year', () => {
+		const scale = [{ over: 100, rate: 0.1, fixed: 5 }]
+		expect(calculateISR(200, { period: 'annual', year: 2026, scale })).toBe(15)
 	})
 
 	it.each([
-		['2026', ISR_SCALE_2026],
-		['2027', ISR_SCALE_2027],
-	])('has fixed amounts matching the brackets below in the %s scale', (_year, scale) => {
-		for (let i = 1; i < scale.length; i++) {
-			const below = scale[i - 1]!
-			const owed = below.fixed + (scale[i]!.over - below.over) * below.rate
-			// DGII publishes whole pesos, up to RD$1.20 off in 2026
-			expect(Math.abs(scale[i]!.fixed - owed)).toBeLessThan(2)
-		}
-	})
-
-	it('accepts a custom scale', () => {
-		expect(calculateISR(200, [{ over: 100, rate: 0.1, fixed: 5 }])).toBe(15)
-	})
-
-	it.each([
-		['unsorted', [...ISR_SCALE_2026].toReversed()],
-		['NaN rate', [{ over: 0, rate: Number.NaN, fixed: 0 }]],
-		['negative fixed amount', [{ over: 0, rate: 0.1, fixed: -1 }]],
-	])('rejects an invalid scale (%s)', (_reason, scale) => {
-		expect(() => calculateISR(1_000_000, scale)).toThrow(
-			expect.objectContaining({ code: 'PAYROLL_INVALID_OPTION' }),
-		)
+		['unsorted scale', { scale: [...ISR_SCALE_2026].toReversed() }],
+		['NaN rate', { scale: [{ over: 0, rate: Number.NaN, fixed: 0 }] }],
+		['negative fixed amount', { scale: [{ over: 0, rate: 0.1, fixed: -1 }] }],
+		['unsupported year', { year: 2020 }],
+		['unknown period', { period: 'weekly' }],
+		['scale as second argument, like v3', ISR_SCALE_2026],
+	])('rejects invalid options (%s)', (_reason, options) => {
+		expectErrorCode(() => calculateISR(1_000_000, options as ISROptions), 'PAYROLL_INVALID_OPTION')
 	})
 
 	it('throws for negative income', () => {
@@ -105,7 +131,7 @@ describe('calculateISR', () => {
 
 describe('calculateNetSalary', () => {
 	it('deducts AFP, SFS and the monthly ISR withholding', () => {
-		expect(calculateNetSalary(50_000, { isrScale: ISR_SCALE_2026 })).toEqual({
+		expect(calculateNetSalary(50_000, { year: 2026 })).toEqual({
 			gross: 50_000,
 			afp: 1435,
 			sfs: 1520,

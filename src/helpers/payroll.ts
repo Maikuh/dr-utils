@@ -1,6 +1,7 @@
 import {
-	ISR_SCALE_2027,
+	ISR_SCALES,
 	ISRBracket,
+	ISRYear,
 	TSS_CAP_MULTIPLIERS,
 	TSS_MINIMUM_WAGE,
 	TSS_RATES,
@@ -23,8 +24,19 @@ export interface TSSBreakdown {
 }
 
 export interface NetSalaryOptions extends TSSOptions {
-	/** ISR scale to apply. Defaults to `ISR_SCALE_2027`. */
+	/** Fiscal year of the ISR scale. Defaults to 2027. TSS always uses `minimumWage`. */
+	year?: ISRYear
+	/** Custom ISR scale. Takes precedence over `year`. */
 	isrScale?: readonly ISRBracket[]
+}
+
+export interface ISROptions {
+	/** Whether the income, and the returned tax, are monthly or annual. Defaults to `'monthly'`. */
+	period?: 'monthly' | 'annual'
+	/** Fiscal year of the scale to apply. Defaults to 2027. */
+	year?: ISRYear
+	/** Custom annual scale, sorted by `over`. Takes precedence over `year`. */
+	scale?: readonly ISRBracket[]
 }
 
 export interface NetSalaryBreakdown {
@@ -53,6 +65,18 @@ function assertOption(value: number, name: string): void {
 		)
 }
 
+const DEFAULT_ISR_YEAR: ISRYear = 2027
+
+function getScale(year: ISRYear): readonly ISRBracket[] {
+	if (!Object.hasOwn(ISR_SCALES, year))
+		throw new DrUtilsError(
+			'PAYROLL_INVALID_OPTION',
+			`year must be one of ${Object.keys(ISR_SCALES).join(', ')}.`,
+		)
+
+	return ISR_SCALES[year]
+}
+
 function assertScale(scale: readonly ISRBracket[]): void {
 	let previousOver = -1
 
@@ -69,6 +93,11 @@ function assertScale(scale: readonly ISRBracket[]): void {
 
 		previousOver = over
 	}
+}
+
+function calculateAnnualISR(annualIncome: number, scale: readonly ISRBracket[]): number {
+	const bracket = scale.filter(({ over }) => annualIncome > over).at(-1)
+	return bracket ? bracket.fixed + (annualIncome - bracket.over) * bracket.rate : 0
 }
 
 /**
@@ -111,34 +140,36 @@ export function calculateTSS(monthlySalary: number, options: TSSOptions = {}): T
 }
 
 /**
- * Calculates the annual income tax (ISR) owed on an annual taxable income.
- * @param annualTaxableIncome {number} annual income after TSS deductions, in DOP
- * @param scale {readonly ISRBracket[]} brackets sorted by `over`. Defaults to `ISR_SCALE_2027`.
- * @returns {number} annual ISR rounded to cents (0 if the income is exempt)
- * @throws {DrUtilsError} if `annualTaxableIncome` is negative or not finite, or `scale` is invalid
+ * Calculates the income tax (ISR) on a taxable income, like DGII's withholding calculator:
+ * monthly income is annualized, taxed with the annual scale and divided by 12.
+ * @param taxableIncome {number} income after TSS deductions, in DOP. Monthly unless `period` says otherwise
+ * @param options {ISROptions} the income period, and the fiscal year or a custom scale
+ * @returns {number} ISR for the same period as the income, rounded to cents (0 if it is exempt)
+ * @throws {DrUtilsError} if `taxableIncome` is negative or not finite, or an option is invalid
  */
-export function calculateISR(
-	annualTaxableIncome: number,
-	scale: readonly ISRBracket[] = ISR_SCALE_2027,
-): number {
-	assertAmount(annualTaxableIncome, 'annualTaxableIncome')
+export function calculateISR(taxableIncome: number, options: ISROptions = {}): number {
+	assertAmount(taxableIncome, 'taxableIncome')
+
+	// v3 took the scale here. Untyped callers would otherwise get the default scale silently.
+	if (Array.isArray(options))
+		throw new DrUtilsError('PAYROLL_INVALID_OPTION', 'Pass the scale as `{ scale }`.')
+
+	const { period = 'monthly', year = DEFAULT_ISR_YEAR, scale = getScale(year) } = options
+	if (period !== 'monthly' && period !== 'annual')
+		throw new DrUtilsError('PAYROLL_INVALID_OPTION', "period must be 'monthly' or 'annual'.")
+
 	assertScale(scale)
 
-	for (let i = scale.length - 1; i >= 0; i--) {
-		const bracket = scale[i]!
-		if (annualTaxableIncome > bracket.over) {
-			return roundTo(bracket.fixed + (annualTaxableIncome - bracket.over) * bracket.rate)
-		}
-	}
+	const periodsPerYear = period === 'monthly' ? 12 : 1
 
-	return 0
+	return roundTo(calculateAnnualISR(taxableIncome * periodsPerYear, scale) / periodsPerYear)
 }
 
 /**
  * Calculates an employee's monthly net salary: gross minus TSS (AFP, SFS) and the ISR withholding.
  * ISR is computed on the annualized salary after TSS, as DGII's withholding method does.
  * @param monthlySalary {number} gross monthly salary in DOP
- * @param options {NetSalaryOptions} override the minimum wage or ISR scale
+ * @param options {NetSalaryOptions} override the minimum wage, ISR year or ISR scale
  * @returns {NetSalaryBreakdown} each deduction and the net salary, rounded to cents
  * @throws {DrUtilsError} if `monthlySalary` or an option is negative or not finite
  */
@@ -147,8 +178,10 @@ export function calculateNetSalary(
 	options: NetSalaryOptions = {},
 ): NetSalaryBreakdown {
 	const { employee } = calculateTSS(monthlySalary, options)
-	const annualTaxable = (monthlySalary - employee.total) * 12
-	const isr = roundTo(calculateISR(annualTaxable, options.isrScale) / 12)
+	const isr = calculateISR(roundTo(monthlySalary - employee.total), {
+		year: options.year,
+		scale: options.isrScale,
+	})
 	const totalDeductions = roundTo(employee.total + isr)
 
 	return {
