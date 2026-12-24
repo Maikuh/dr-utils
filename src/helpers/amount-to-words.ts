@@ -1,4 +1,5 @@
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { roundTo } from '@/internal/round'
 
 const UNIDADES = [
 	'',
@@ -126,7 +127,7 @@ export function amountToWords(value: number, options: AmountToWordsOptions = {})
 	}
 
 	// Round to whole cents first so e.g. 2.999 becomes 3 pesos, not "2 pesos con 100 centavos"
-	const totalCents = Math.round(value * 100)
+	const totalCents = Math.round(roundTo(value) * 100)
 	const intPart = Math.floor(totalCents / 100)
 	const centsPart = totalCents % 100
 

@@ -6,6 +6,7 @@ import {
 	TSS_RATES,
 } from '@/constants/payroll.constant'
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { roundTo } from '@/internal/round'
 
 export interface TSSOptions {
 	/** Salario mínimo cotizable used for the caps. Defaults to `TSS_MINIMUM_WAGE`. */
@@ -34,10 +35,6 @@ export interface NetSalaryBreakdown {
 	isr: number
 	totalDeductions: number
 	net: number
-}
-
-function round2(n: number): number {
-	return Math.round(n * 100) / 100
 }
 
 function assertAmount(value: number, name: string): void {
@@ -74,23 +71,23 @@ export function calculateTSS(monthlySalary: number, options: TSSOptions = {}): T
 	const sfsBase = Math.min(monthlySalary, minimumWage * TSS_CAP_MULTIPLIERS.sfs)
 	const srlBase = Math.min(monthlySalary, minimumWage * TSS_CAP_MULTIPLIERS.srl)
 
-	const employeeAfp = round2(afpBase * TSS_RATES.employee.afp)
-	const employeeSfs = round2(sfsBase * TSS_RATES.employee.sfs)
-	const employerAfp = round2(afpBase * TSS_RATES.employer.afp)
-	const employerSfs = round2(sfsBase * TSS_RATES.employer.sfs)
-	const employerSrl = round2(srlBase * srlRate)
+	const employeeAfp = roundTo(afpBase * TSS_RATES.employee.afp)
+	const employeeSfs = roundTo(sfsBase * TSS_RATES.employee.sfs)
+	const employerAfp = roundTo(afpBase * TSS_RATES.employer.afp)
+	const employerSfs = roundTo(sfsBase * TSS_RATES.employer.sfs)
+	const employerSrl = roundTo(srlBase * srlRate)
 
 	return {
 		employee: {
 			afp: employeeAfp,
 			sfs: employeeSfs,
-			total: round2(employeeAfp + employeeSfs),
+			total: roundTo(employeeAfp + employeeSfs),
 		},
 		employer: {
 			afp: employerAfp,
 			sfs: employerSfs,
 			srl: employerSrl,
-			total: round2(employerAfp + employerSfs + employerSrl),
+			total: roundTo(employerAfp + employerSfs + employerSrl),
 		},
 	}
 }
@@ -111,7 +108,7 @@ export function calculateISR(
 	for (let i = scale.length - 1; i >= 0; i--) {
 		const bracket = scale[i]!
 		if (annualTaxableIncome > bracket.over) {
-			return round2(bracket.fixed + (annualTaxableIncome - bracket.over) * bracket.rate)
+			return roundTo(bracket.fixed + (annualTaxableIncome - bracket.over) * bracket.rate)
 		}
 	}
 
@@ -132,8 +129,8 @@ export function calculateNetSalary(
 ): NetSalaryBreakdown {
 	const { employee } = calculateTSS(monthlySalary, options)
 	const annualTaxable = (monthlySalary - employee.total) * 12
-	const isr = round2(calculateISR(annualTaxable, options.isrScale) / 12)
-	const totalDeductions = round2(employee.total + isr)
+	const isr = roundTo(calculateISR(annualTaxable, options.isrScale) / 12)
+	const totalDeductions = roundTo(employee.total + isr)
 
 	return {
 		gross: monthlySalary,
@@ -141,6 +138,6 @@ export function calculateNetSalary(
 		sfs: employee.sfs,
 		isr,
 		totalDeductions,
-		net: round2(monthlySalary - totalDeductions),
+		net: roundTo(monthlySalary - totalDeductions),
 	}
 }

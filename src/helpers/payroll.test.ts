@@ -22,6 +22,10 @@ describe('calculateTSS', () => {
 		expect(calculateTSS(50_000, { srlRate: 0.013 }).employer.srl).toBe(650)
 	})
 
+	it('rounds exact half-cents up', () => {
+		expect(calculateTSS(1350).employee.afp).toBe(38.75) // 38.745
+	})
+
 	it('returns zeros for a zero salary', () => {
 		expect(calculateTSS(0).employee.total).toBe(0)
 	})

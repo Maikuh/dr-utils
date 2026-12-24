@@ -1,9 +1,6 @@
 import { ITBIS_RATE } from '@/constants/itbis.constant'
 import { DrUtilsError } from '@/errors/dr-utils-error'
-
-function round2(n: number): number {
-	return Math.round(n * 100) / 100
-}
+import { roundTo } from '@/internal/round'
 
 function assertValidInputs(amount: number, name: 'subtotal' | 'total', rate: number): void {
 	if (!Number.isFinite(amount))
@@ -22,7 +19,7 @@ function assertValidInputs(amount: number, name: 'subtotal' | 'total', rate: num
  */
 export function applyItbis(subtotal: number, rate: number = ITBIS_RATE): number {
 	assertValidInputs(subtotal, 'subtotal', rate)
-	return round2(subtotal * (1 + rate))
+	return roundTo(subtotal * (1 + rate))
 }
 
 /**
@@ -34,7 +31,7 @@ export function applyItbis(subtotal: number, rate: number = ITBIS_RATE): number 
  */
 export function removeItbis(total: number, rate: number = ITBIS_RATE): number {
 	assertValidInputs(total, 'total', rate)
-	return round2(total / (1 + rate))
+	return roundTo(total / (1 + rate))
 }
 
 /**
@@ -49,7 +46,7 @@ export function splitItbis(
 	rate: number = ITBIS_RATE,
 ): { net: number; tax: number; total: number } {
 	assertValidInputs(total, 'total', rate)
-	const net = round2(total / (1 + rate))
-	const tax = round2(total - net)
-	return { net, tax, total: round2(total) }
+	const net = roundTo(total / (1 + rate))
+	const tax = roundTo(total - net)
+	return { net, tax, total: roundTo(total) }
 }

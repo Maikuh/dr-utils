@@ -1,4 +1,5 @@
 import { DrUtilsError } from '@/errors/dr-utils-error'
+import { roundTo } from '@/internal/round'
 
 export interface FormatDOPOptions {
 	symbol?: 'RD$' | '$' | 'none'
@@ -6,7 +7,7 @@ export interface FormatDOPOptions {
 }
 
 function formatNumberDR(value: number, decimals: number): string {
-	const fixed = value.toFixed(decimals)
+	const fixed = roundTo(value, decimals).toFixed(decimals)
 	const [intPart, decPart] = fixed.split('.')
 	const grouped = intPart!.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 	return decPart !== undefined ? `${grouped}.${decPart}` : grouped

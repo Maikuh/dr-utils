@@ -31,6 +31,7 @@ describe('amountToWords', () => {
 		[2000000, {}, 'dos millones de pesos'],
 		[1000001, {}, 'un millón un pesos'],
 		[1500000, {}, 'un millón quinientos mil pesos'],
+		[1.005, {}, 'un peso con 01 centavo'],
 		[2.999, {}, 'tres pesos'],
 		[0.996, {}, 'un peso'],
 		[0.994, {}, 'cero pesos con 99 centavos'],

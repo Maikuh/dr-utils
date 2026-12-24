@@ -25,6 +25,13 @@ describe('applyItbis', () => {
 		expect(applyItbis(33.33)).toBe(39.33)
 	})
 
+	it('rounds exact half-cents up for every price up to 1,000', () => {
+		for (let cents = 1; cents <= 100_000; cents++) {
+			const expected = Math.floor((cents * 118 + 50) / 100) / 100
+			expect(applyItbis(cents / 100)).toBe(expected)
+		}
+	})
+
 	it('throws DrUtilsError for negative subtotal', () => {
 		expect(() => applyItbis(-1)).toThrow(DrUtilsError)
 		const err = (() => {
