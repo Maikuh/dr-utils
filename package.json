@@ -62,6 +62,7 @@
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
     "check": "oxfmt --check && oxlint --deny-warnings",
+    "test:smoke": "node test/smoke.mjs",
     "test:coverage": "bun test --coverage",
     "bench": "bun run bench/validators.bench.ts"
   },
