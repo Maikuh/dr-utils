@@ -20,6 +20,7 @@ describe('findProvincia', () => {
 		expect(findProvincia('Baoruco')).toBe('Bahoruco')
 		expect(findProvincia('Montecristi')).toBe('Monte Cristi')
 		expect(findProvincia('Salcedo')).toBe('Hermanas Mirabal')
+		expect(findProvincia('El Seybo')).toBe('El Seibo')
 	})
 
 	it('finds every official province by its own name', () => {
@@ -38,6 +39,13 @@ describe('findMunicipio', () => {
 	it('ignores case and accents', () => {
 		expect(findMunicipio('tabara arriba')).toBe('Tábara Arriba')
 		expect(findMunicipio('SANTO DOMINGO ESTE')).toBe('Santo Domingo Este')
+	})
+
+	it('accepts common alternative names', () => {
+		expect(findMunicipio('Santo Domingo de Guzmán')).toBe('Santo Domingo')
+		expect(findMunicipio('San Juan de la Maguana')).toBe('San Juan')
+		expect(findMunicipio('Bajos de Haina')).toBe('Haina')
+		expect(findMunicipio('Navarrete')).toBe('Villa Bisonó (Navarrete)')
 	})
 
 	it('finds every official municipality by its own name', () => {
