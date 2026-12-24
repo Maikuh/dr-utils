@@ -76,6 +76,21 @@ amountToWords(1_000_000)                    // 'un millón de pesos'
 
 ---
 
+## `buildNCF`
+
+Builds an NCF from its type and sequence number, using series B for physical types and E for electronic ones.
+
+```ts
+import { buildNCF } from 'dr-utils/helpers'
+
+buildNCF({ type: '31', sequence: 1 }) // 'E310000000001'
+buildNCF({ type: '01', sequence: 1 }) // 'B0100000001'
+```
+
+Throws `DrUtilsError` (`INVALID_NCF`, `NCF_INVALID_SEQUENCE`) if the type is unknown or the sequence doesn't fit.
+
+---
+
 ## ITBIS calculations
 
 ITBIS (Dominican VAT) calculations. The default rate is `ITBIS_RATE` (0.18 / 18%).

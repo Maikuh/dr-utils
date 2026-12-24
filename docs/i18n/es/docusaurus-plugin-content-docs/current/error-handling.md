@@ -27,8 +27,8 @@ try {
 | Código                         | Lanzado por                                                                                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `INVALID_CEDULA`               | `parseCedula`, `safeParseCedula`, `maskCedula`                                                                                                               |
-| `INVALID_RNC`                  | `parseRNC`, `safeParseRNC`, `maskRNC`                                                                                                                        |
-| `INVALID_NCF`                  | `parseNCF`, `safeParseNCF`                                                                                                                                   |
+| `INVALID_RNC`                  | `parseRNC`, `safeParseRNC`, `maskRNC`, `buildECFQrUrl`                                                                                                       |
+| `INVALID_NCF`                  | `parseNCF`, `safeParseNCF`, `buildNCF`, `buildECFQrUrl`, `requiresBuyerRNC`                                                                                  |
 | `INVALID_PHONE`                | `parsePhoneNumber`, `safeParsePhoneNumber`, `maskPhoneNumber`                                                                                                |
 | `INVALID_PLATE`                | `parsePlate`, `safeParsePlate`                                                                                                                               |
 | `FORMAT_CEDULA_FAILED`         | `formatCedula`                                                                                                                                               |
@@ -43,6 +43,12 @@ try {
 | `AMOUNT_TO_WORDS_OUT_OF_RANGE` | `amountToWords` (negativo, no finito o mayor a 999,999,999.99)                                                                                               |
 | `PAYROLL_INVALID_AMOUNT`       | `calculateTSS`, `calculateISR`, `calculateNetSalary` (monto negativo o no finito)                                                                            |
 | `PAYROLL_INVALID_OPTION`       | `calculateTSS`, `calculateISR`, `calculateNetSalary` (`minimumWage` / `srlRate` negativo o no finito, o `year`, `month`, `period` o escala de ISR inválidos) |
+| `NCF_INVALID_SEQUENCE`         | `buildNCF` (no es un entero positivo, o tiene demasiados dígitos)                                                                                            |
+| `ECF_INVALID_AMOUNT`           | `buildECFQrUrl`, `requiresBuyerRNC` (negativo, no finito o demasiado grande)                                                                                 |
+| `ECF_INVALID_DATE`             | `buildECFQrUrl`, `formatECFDate`, `formatECFDateTime`, `getENCFExpiration`, `getCreditNoteIndicator`                                                         |
+| `ECF_INVALID_ENVIRONMENT`      | `buildECFQrUrl`                                                                                                                                              |
+| `ECF_INVALID_QR_URL`           | `parseECFQrUrl`                                                                                                                                              |
+| `ECF_INVALID_SECURITY_CODE`    | `getSecurityCode`, `buildECFQrUrl`                                                                                                                           |
 
 ## Usar safe parsers para evitar excepciones
 
