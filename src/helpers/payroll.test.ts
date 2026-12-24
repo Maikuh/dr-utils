@@ -1,4 +1,4 @@
-import { ISR_SCALE_2026, TSS_MINIMUM_WAGE } from '@/constants/payroll.constant'
+import { ISR_SCALE_2026, ISR_SCALE_2027, TSS_MINIMUM_WAGE } from '@/constants/payroll.constant'
 import { DrUtilsError } from '@/errors/dr-utils-error'
 import { calculateISR, calculateNetSalary, calculateTSS } from './payroll'
 
@@ -55,13 +55,33 @@ describe('calculateTSS', () => {
 describe('calculateISR', () => {
 	it('is zero up to the exempt threshold', () => {
 		expect(calculateISR(0)).toBe(0)
-		expect(calculateISR(416_220)).toBe(0)
+		expect(calculateISR(480_000)).toBe(0)
+		expect(calculateISR(416_220, ISR_SCALE_2026)).toBe(0)
 	})
 
 	it('applies each bracket of the 2026 scale', () => {
-		expect(calculateISR(500_000)).toBe(12_567) // 15% of the excess over 416,220.01
-		expect(calculateISR(700_000)).toBe(46_350.2) // 31,216 + 20% over 624,329.01
-		expect(calculateISR(1_000_000)).toBe(112_995.25) // 79,776 + 25% over 867,123.01
+		expect(calculateISR(500_000, ISR_SCALE_2026)).toBe(12_567) // 15% of the excess over 416,220.01
+		expect(calculateISR(700_000, ISR_SCALE_2026)).toBe(46_350.2) // 31,216 + 20% over 624,329.01
+		expect(calculateISR(1_000_000, ISR_SCALE_2026)).toBe(112_995.25) // 79,776 + 25% over 867,123.01
+	})
+
+	it('applies each bracket of the 2027 scale by default', () => {
+		expect(calculateISR(500_000)).toBe(3000) // 15% of the excess over 480,000.01
+		expect(calculateISR(700_000)).toBe(33_750) // 30,750 + 20% over 685,000.01
+		expect(calculateISR(1_000_000)).toBe(98_250) // 75,750 + 25% over 910,000.01
+		expect(calculateISR(5_000_000)).toBe(1_102_250) // 1,048,250 + 27% over 4,800,000.01
+	})
+
+	it.each([
+		['2026', ISR_SCALE_2026],
+		['2027', ISR_SCALE_2027],
+	])('has fixed amounts matching the brackets below in the %s scale', (_year, scale) => {
+		for (let i = 1; i < scale.length; i++) {
+			const below = scale[i - 1]!
+			const owed = below.fixed + (scale[i]!.over - below.over) * below.rate
+			// DGII publishes whole pesos, up to RD$1.20 off in 2026
+			expect(Math.abs(scale[i]!.fixed - owed)).toBeLessThan(2)
+		}
 	})
 
 	it('accepts a custom scale', () => {
@@ -78,10 +98,6 @@ describe('calculateISR', () => {
 		)
 	})
 
-	it('has three brackets in the 2026 scale', () => {
-		expect(ISR_SCALE_2026).toHaveLength(3)
-	})
-
 	it('throws for negative income', () => {
 		expect(() => calculateISR(-1)).toThrow(DrUtilsError)
 	})
@@ -89,7 +105,7 @@ describe('calculateISR', () => {
 
 describe('calculateNetSalary', () => {
 	it('deducts AFP, SFS and the monthly ISR withholding', () => {
-		expect(calculateNetSalary(50_000)).toEqual({
+		expect(calculateNetSalary(50_000, { isrScale: ISR_SCALE_2026 })).toEqual({
 			gross: 50_000,
 			afp: 1435,
 			sfs: 1520,
@@ -97,6 +113,10 @@ describe('calculateNetSalary', () => {
 			totalDeductions: 4809,
 			net: 45_191,
 		})
+	})
+
+	it('uses the 2027 ISR scale by default', () => {
+		expect(calculateNetSalary(50_000)).toMatchObject({ isr: 1056.75, net: 45_988.25 })
 	})
 
 	it('withholds no ISR for exempt salaries', () => {

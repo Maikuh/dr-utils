@@ -1,5 +1,5 @@
 import {
-	ISR_SCALE_2026,
+	ISR_SCALE_2027,
 	ISRBracket,
 	TSS_CAP_MULTIPLIERS,
 	TSS_MINIMUM_WAGE,
@@ -23,7 +23,7 @@ export interface TSSBreakdown {
 }
 
 export interface NetSalaryOptions extends TSSOptions {
-	/** ISR scale to apply. Defaults to `ISR_SCALE_2026`. */
+	/** ISR scale to apply. Defaults to `ISR_SCALE_2027`. */
 	isrScale?: readonly ISRBracket[]
 }
 
@@ -113,13 +113,13 @@ export function calculateTSS(monthlySalary: number, options: TSSOptions = {}): T
 /**
  * Calculates the annual income tax (ISR) owed on an annual taxable income.
  * @param annualTaxableIncome {number} annual income after TSS deductions, in DOP
- * @param scale {readonly ISRBracket[]} brackets sorted by `over`. Defaults to `ISR_SCALE_2026`.
+ * @param scale {readonly ISRBracket[]} brackets sorted by `over`. Defaults to `ISR_SCALE_2027`.
  * @returns {number} annual ISR rounded to cents (0 if the income is exempt)
  * @throws {DrUtilsError} if `annualTaxableIncome` is negative or not finite, or `scale` is invalid
  */
 export function calculateISR(
 	annualTaxableIncome: number,
-	scale: readonly ISRBracket[] = ISR_SCALE_2026,
+	scale: readonly ISRBracket[] = ISR_SCALE_2027,
 ): number {
 	assertAmount(annualTaxableIncome, 'annualTaxableIncome')
 	assertScale(scale)
