@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Validators
 
-All validators return `boolean`. They accept both raw and dash-formatted inputs.
+All validators return `boolean`. Cédula, RNC and NCF validators accept dashes and spaces as separators. Plates are accepted in any case, without separators.
 
 ## `validateCedula`
 
@@ -54,7 +54,7 @@ validateRNC('130500292x')  // false (other characters are rejected)
 
 ## `validateNCF`
 
-Validates a Dominican NCF (Número de Comprobante Fiscal). Supports both physical (11-char, types 01–04 and 11–17) and electronic e-CF (13-char, types 31–34, 41 and 43–47) formats.
+Validates a Dominican NCF (Número de Comprobante Fiscal). Supports both physical (series B, 11 characters, types 01–04 and 11–17) and electronic e-CF (series E, 13 characters, types 31–34, 41 and 43–47) formats. The series reserved by DGII for future e-CFs (F–Z except P) are also valid. Letter case, dashes and spaces are ignored.
 
 **Arguments**
 
@@ -70,18 +70,19 @@ Validates a Dominican NCF (Número de Comprobante Fiscal). Supports both physica
 import { validateNCF } from 'dr-utils'
 
 validateNCF('B0183920391')   // true (physical, 11 chars)
+validateNCF('b01-83920391')  // true (any case, separators accepted)
 validateNCF('E319123402392') // true (electronic e-CF, 13 chars)
 ```
 
 ## `validatePhoneNumber`
 
-Validates a Dominican phone number. Accepts various formats including local, formatted, and with country code. Rejects non-DR numbers.
+Validates a Dominican phone number. Accepts various formats including local, formatted, and with country code. Rejects non-DR numbers, letters, and exchanges starting with 0 or 1.
 
 **Arguments**
 
-| Parameter | Type     | Description                                        |
-| --------- | -------- | -------------------------------------------------- |
-| `number`  | `string` | Phone number string in any common Dominican format |
+| Parameter     | Type     | Description                                        |
+| ------------- | -------- | -------------------------------------------------- |
+| `phoneNumber` | `string` | Phone number string in any common Dominican format |
 
 **Returns** `boolean` — `true` if valid, `false` otherwise.
 
@@ -114,7 +115,7 @@ Validates a Dominican vehicle license plate against the official DGII category l
 import { validatePlate } from 'dr-utils'
 
 validatePlate('A123456') // true (private)
-validatePlate('EL12345') // true (electric)
+validatePlate('EL12345') // true (state-exempt cargo)
 validatePlate('ZZ12345') // false (unknown category)
 ```
 
@@ -122,4 +123,6 @@ validatePlate('ZZ12345') // false (unknown category)
 
 **Single-letter:** `A` (Automóvil), `B` (Interurbano público), `C` (Turístico), `D` (Autobús público urbano), `F` (Remolque), `G` (Jeep), `H` (Ambulancia), `I` (Autobús privado), `J` (Montacargas), `K` (Motocicleta), `L` (Carga), `M` (Carro fúnebre), `P` (Autobús turístico), `R` (Interurbano público), `S` (Volteo), `T` (Automóvil público urbano), `U` (Máquinas pesadas), `X` (Exhibición), `Z` (Exonerada)
 
-**Two-letter:** `OE` (Ejército Nacional), `OF` (Fuerza Aérea), `OM` (Marina de Guerra), `OP` (Policía Nacional), `EA/ED/EG/EI/EL/EM` (Exonerada estatal — norma No. 14-2011 DGII), `VC` (Consular), `WD` (Diplomática), `OI` (Organismo internacional), `EX/YX/NZ` (Exonerada), `DD` (Dealer)
+**Two-letter:** `AA/AB` (Automóvil), `OE` (Ejército Nacional), `OF` (Fuerza Aérea), `OM` (Marina de Guerra), `OP` (Policía Nacional), `EA/EG/EI/EL` (Exonerada estatal: automóvil, jeep, autobús, carga), `ED/EM` (Exonerada estatal: Ayuntamiento del Distrito Nacional, ayuntamientos municipales), `VC` (Consular), `WD` (Diplomática), `OI` (Organismo internacional), `EX/YX/NZ` (Exonerada), `DD` (Traslado), `PP` (Provisional)
+
+Single-letter plates have 5–6 digits (5–7 for `K`) and two-letter plates 4–6. DGII doesn't publish exact lengths, so these ranges are deliberately lenient.

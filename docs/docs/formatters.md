@@ -79,7 +79,7 @@ Formats a Dominican phone number in national or international format.
 
 | Parameter       | Type      | Default | Description                                      |
 | --------------- | --------- | ------- | ------------------------------------------------ |
-| `number`        | `string`  | —       | Phone number in any accepted Dominican format    |
+| `phoneNumber`   | `string`  | —       | Phone number in any accepted Dominican format    |
 | `international` | `boolean` | `false` | If `true`, returns E.164 format (`+1XXXXXXXXXX`) |
 
 **Returns** `string` — formatted phone number.
@@ -128,7 +128,7 @@ Formats a number as a Dominican Peso (DOP) currency string.
 
 **Returns** `string` — formatted currency string. Negative amounts put the sign before the symbol (`'-RD$1,234.50'`).
 
-**Throws** `DrUtilsError` (`FORMAT_DOP_FAILED`) if `value` is `NaN` or `Infinity`.
+**Throws** `DrUtilsError` (`FORMAT_DOP_FAILED`) if `value` is not finite or reaches 1e21, or if `decimals` is not an integer from 0 to 100.
 
 **Example**
 

@@ -63,7 +63,7 @@ try {
 } catch (e) {
   if (e instanceof DrUtilsError) {
     console.error(e.code)    // 'INVALID_CEDULA'
-    console.error(e.message) // '"bad" is not a valid cedula.'
+    console.error(e.message) // 'Not a valid cedula.'
   }
 }
 ```

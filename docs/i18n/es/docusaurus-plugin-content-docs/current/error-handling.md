@@ -15,35 +15,35 @@ try {
 } catch (e) {
   if (e instanceof DrUtilsError) {
     console.error(e.code)    // 'INVALID_CEDULA'
-    console.error(e.message) // '"invalido" is not a valid cedula.'
+    console.error(e.message) // 'Not a valid cedula.'
   }
 }
 ```
 
-`DrUtilsError` extiende `Error`, por lo que los checks `instanceof Error` existentes siguen funcionando.
+`DrUtilsError` extiende `Error`, por lo que los checks `instanceof Error` existentes siguen funcionando. Los mensajes de identificadores inválidos nunca incluyen la entrada, así que es seguro registrarlos en logs.
 
 ## Códigos de error
 
-| Código                         | Lanzado por                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| `INVALID_CEDULA`               | `parseCedula`, `formatCedula`, `maskCedula`                                           |
-| `INVALID_RNC`                  | `parseRNC`, `formatRNC`, `maskRNC`                                                    |
-| `INVALID_NCF`                  | `parseNCF`, `formatNCF`                                                               |
-| `INVALID_PHONE`                | `parsePhoneNumber`, `formatPhoneNumber`, `maskPhoneNumber`                            |
-| `INVALID_PLATE`                | `parsePlate`, `formatPlate`                                                           |
-| `FORMAT_CEDULA_FAILED`         | `formatCedula`                                                                        |
-| `FORMAT_RNC_FAILED`            | `formatRNC`                                                                           |
-| `FORMAT_NCF_FAILED`            | `formatNCF`                                                                           |
-| `FORMAT_PHONE_FAILED`          | `formatPhoneNumber`                                                                   |
-| `FORMAT_PLATE_FAILED`          | `formatPlate`                                                                         |
-| `FORMAT_DOP_FAILED`            | `formatDOP` (valor no finito)                                                         |
-| `ITBIS_NEGATIVE`               | `applyItbis`, `removeItbis`, `splitItbis`                                             |
-| `ITBIS_INVALID_AMOUNT`         | `applyItbis`, `removeItbis`, `splitItbis` (monto no finito)                           |
-| `ITBIS_INVALID_RATE`           | `applyItbis`, `removeItbis`, `splitItbis` (tasa negativa o no finita)                 |
-| `AMOUNT_TO_WORDS_OUT_OF_RANGE` | `amountToWords` (negativo, no finito o mayor a 999,999,999.99)                        |
-| `PAYROLL_INVALID_AMOUNT`       | `calculateTSS`, `calculateISR`, `calculateNetSalary` (monto negativo o no finito)     |
-| `PAYROLL_INVALID_OPTION`       | `calculateTSS`, `calculateNetSalary` (`minimumWage` / `srlRate` negativo o no finito) |
+| Código                         | Lanzado por                                                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `INVALID_CEDULA`               | `parseCedula`, `safeParseCedula`, `maskCedula`                                                                               |
+| `INVALID_RNC`                  | `parseRNC`, `safeParseRNC`, `maskRNC`                                                                                        |
+| `INVALID_NCF`                  | `parseNCF`, `safeParseNCF`                                                                                                   |
+| `INVALID_PHONE`                | `parsePhoneNumber`, `safeParsePhoneNumber`, `maskPhoneNumber`                                                                |
+| `INVALID_PLATE`                | `parsePlate`, `safeParsePlate`                                                                                               |
+| `FORMAT_CEDULA_FAILED`         | `formatCedula`                                                                                                               |
+| `FORMAT_RNC_FAILED`            | `formatRNC`                                                                                                                  |
+| `FORMAT_NCF_FAILED`            | `formatNCF`                                                                                                                  |
+| `FORMAT_PHONE_FAILED`          | `formatPhoneNumber`                                                                                                          |
+| `FORMAT_PLATE_FAILED`          | `formatPlate`                                                                                                                |
+| `FORMAT_DOP_FAILED`            | `formatDOP` (valor no finito o desde 1e21, o `decimals` inválido)                                                            |
+| `ITBIS_NEGATIVE`               | `applyItbis`, `removeItbis`, `splitItbis`                                                                                    |
+| `ITBIS_INVALID_AMOUNT`         | `applyItbis`, `removeItbis`, `splitItbis` (monto no finito)                                                                  |
+| `ITBIS_INVALID_RATE`           | `applyItbis`, `removeItbis`, `splitItbis` (tasa negativa o no finita)                                                        |
+| `AMOUNT_TO_WORDS_OUT_OF_RANGE` | `amountToWords` (negativo, no finito o mayor a 999,999,999.99)                                                               |
+| `PAYROLL_INVALID_AMOUNT`       | `calculateTSS`, `calculateISR`, `calculateNetSalary` (monto negativo o no finito)                                            |
+| `PAYROLL_INVALID_OPTION`       | `calculateTSS`, `calculateISR`, `calculateNetSalary` (`minimumWage` / `srlRate` negativo o no finito, o `isrScale` inválida) |
 
 ## Usar safe parsers para evitar excepciones
 
-Si prefieres no usar try/catch, usa las variantes [safe parser](./parsers.md#safe-parsers) que retornan `{ ok: true, value } | { ok: false, error }`.
+Si prefieres no usar try/catch, usa las variantes [safe parser](./parsers.md#safe-parsers) que retornan `{ ok: true, value } | { ok: false, error, code }`.

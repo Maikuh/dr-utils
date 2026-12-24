@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Validadores
 
-Todos los validadores retornan `boolean`. Aceptan tanto entradas sin formato como con guiones.
+Todos los validadores retornan `boolean`. Los de cédula, RNC y NCF aceptan guiones y espacios como separadores. Las placas se aceptan en mayúsculas o minúsculas, sin separadores.
 
 ## `validateCedula`
 
@@ -54,7 +54,7 @@ validateRNC('130500292x')  // false (rechaza otros caracteres)
 
 ## `validateNCF`
 
-Valida un NCF (Número de Comprobante Fiscal) dominicano. Soporta tanto el formato físico (11 caracteres, tipos 01–04 y 11–17) como el electrónico e-CF (13 caracteres, tipos 31–34, 41 y 43–47).
+Valida un NCF (Número de Comprobante Fiscal) dominicano. Soporta tanto el formato físico (serie B, 11 caracteres, tipos 01–04 y 11–17) como el electrónico e-CF (serie E, 13 caracteres, tipos 31–34, 41 y 43–47). Las series reservadas por la DGII para futuros e-CF (F–Z excepto P) también son válidas. Se ignoran mayúsculas, guiones y espacios.
 
 **Argumentos**
 
@@ -70,18 +70,19 @@ Valida un NCF (Número de Comprobante Fiscal) dominicano. Soporta tanto el forma
 import { validateNCF } from 'dr-utils'
 
 validateNCF('B0183920391')   // true (físico, 11 caracteres)
+validateNCF('b01-83920391')  // true (acepta minúsculas y separadores)
 validateNCF('E319123402392') // true (electrónico e-CF, 13 caracteres)
 ```
 
 ## `validatePhoneNumber`
 
-Valida un número de teléfono dominicano. Acepta varios formatos incluyendo local, formateado y con código de país. Rechaza números no dominicanos.
+Valida un número de teléfono dominicano. Acepta varios formatos incluyendo local, formateado y con código de país. Rechaza números no dominicanos, letras y centrales que empiecen con 0 o 1.
 
 **Argumentos**
 
-| Parámetro | Tipo     | Descripción                                              |
-| --------- | -------- | -------------------------------------------------------- |
-| `number`  | `string` | Número de teléfono en cualquier formato dominicano común |
+| Parámetro     | Tipo     | Descripción                                              |
+| ------------- | -------- | -------------------------------------------------------- |
+| `phoneNumber` | `string` | Número de teléfono en cualquier formato dominicano común |
 
 **Retorna** `boolean` — `true` si es válido, `false` en caso contrario.
 
@@ -114,7 +115,7 @@ Valida una placa de vehículo dominicana contra la lista oficial de categorías 
 import { validatePlate } from 'dr-utils'
 
 validatePlate('A123456') // true (privado)
-validatePlate('EL12345') // true (eléctrico)
+validatePlate('EL12345') // true (exonerada estatal de carga)
 validatePlate('ZZ12345') // false (categoría desconocida)
 ```
 
@@ -122,4 +123,6 @@ validatePlate('ZZ12345') // false (categoría desconocida)
 
 **Una letra:** `A` (Automóvil), `B` (Interurbano público), `C` (Turístico), `D` (Autobús público urbano), `F` (Remolque), `G` (Jeep), `H` (Ambulancia), `I` (Autobús privado), `J` (Montacargas), `K` (Motocicleta), `L` (Carga), `M` (Carro fúnebre), `P` (Autobús turístico), `R` (Interurbano público), `S` (Volteo), `T` (Automóvil público urbano), `U` (Máquinas pesadas), `X` (Exhibición), `Z` (Exonerada)
 
-**Dos letras:** `OE` (Ejército Nacional), `OF` (Fuerza Aérea), `OM` (Marina de Guerra), `OP` (Policía Nacional), `EA/ED/EG/EI/EL/EM` (Exonerada estatal — norma No. 14-2011 DGII), `VC` (Consular), `WD` (Diplomática), `OI` (Organismo internacional), `EX/YX/NZ` (Exonerada), `DD` (Dealer)
+**Dos letras:** `AA/AB` (Automóvil), `OE` (Ejército Nacional), `OF` (Fuerza Aérea), `OM` (Marina de Guerra), `OP` (Policía Nacional), `EA/EG/EI/EL` (Exonerada estatal: automóvil, jeep, autobús, carga), `ED/EM` (Exonerada estatal: Ayuntamiento del Distrito Nacional, ayuntamientos municipales), `VC` (Consular), `WD` (Diplomática), `OI` (Organismo internacional), `EX/YX/NZ` (Exonerada), `DD` (Traslado), `PP` (Provisional)
+
+Las placas de una letra tienen 5–6 dígitos (5–7 para `K`) y las de dos letras 4–6. La DGII no publica las longitudes exactas, por lo que estos rangos son deliberadamente permisivos.

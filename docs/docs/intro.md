@@ -32,6 +32,6 @@ Every module is tree-shakeable and available as a named sub-path:
 | `dr-utils/masks`      | `maskCedula`, `maskRNC`, `maskPhoneNumber`                                                                                           |
 | `dr-utils/schemas`    | `cedulaSchema`, `rncSchema`, `ncfSchema`, `phoneNumberSchema`, `plateSchema`, `provinciaSchema`, `municipioSchema`                   |
 | `dr-utils/helpers`    | `getMunicipiosByProvincia`, `findProvincia`, `findMunicipio`, `amountToWords`, `applyItbis`, `calculateTSS`, `calculateNetSalary`, … |
-| `dr-utils/constants`  | `Provincias`, `MunicipiosPorProvincia`, `ProvinciaISOCodes`, `ITBIS_RATE`, `TSS_RATES`, `ISR_SCALE_2026`, …                          |
+| `dr-utils/constants`  | `Provincias`, `MunicipiosPorProvincia`, `ProvinciaISOCodes`, `ITBIS_RATE`, `TSS_RATES`, `ISR_SCALE_2027`, …                          |
 | `dr-utils/types`      | `ParsedCedula`, `ParsedRNC`, `ParsedNCF`, `ParsedPhoneNumber`, `ParsedPlate`, `Result`, …                                            |
 | `dr-utils/errors`     | `DrUtilsError`, `DrUtilsErrorCode`                                                                                                   |

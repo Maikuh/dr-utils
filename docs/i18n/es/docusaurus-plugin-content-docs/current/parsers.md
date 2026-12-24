@@ -90,9 +90,9 @@ Descompone un número de teléfono dominicano en sus partes constituyentes.
 
 **Argumentos**
 
-| Parámetro | Tipo     | Descripción                                                 |
-| --------- | -------- | ----------------------------------------------------------- |
-| `number`  | `string` | Número de teléfono en cualquier formato dominicano aceptado |
+| Parámetro     | Tipo     | Descripción                                                 |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `phoneNumber` | `string` | Número de teléfono en cualquier formato dominicano aceptado |
 
 **Retorna** `ParsedPhoneNumber` — `{ areaCode, prefix, line, national, international }`.
 
@@ -111,9 +111,9 @@ Elimina todo el formato de un número de teléfono dominicano, retornando solo l
 
 **Argumentos**
 
-| Parámetro | Tipo     | Descripción                                                 |
-| --------- | -------- | ----------------------------------------------------------- |
-| `number`  | `string` | Número de teléfono en cualquier formato dominicano aceptado |
+| Parámetro     | Tipo     | Descripción                                                 |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `phoneNumber` | `string` | Número de teléfono en cualquier formato dominicano aceptado |
 
 **Retorna** `string` — número de teléfono normalizado de 10 dígitos.
 
@@ -143,7 +143,7 @@ Descompone una placa de vehículo dominicana en su categoría y secuencia.
 import { parsePlate } from 'dr-utils'
 
 const result = parsePlate('EL12345')
-// { category: 'EL', categoryName: 'Eléctrico', sequence: '12345', formatted: 'EL12345' }
+// { category: 'EL', categoryName: 'Exonerada estatal (carga)', sequence: '12345', formatted: 'EL12345' }
 ```
 
 ---
@@ -154,7 +154,7 @@ Los safe parsers envuelven sus contrapartes que lanzan excepciones y devuelven u
 
 **Disponibles:** `safeParseCedula`, `safeParseRNC`, `safeParseNCF`, `safeParsePhoneNumber`, `safeParsePlate`
 
-**Retorna** `Result<T>` — `{ ok: true, value: T & { raw } } | { ok: false, error: string }`.
+**Retorna** `Result<T>` — `{ ok: true, value: T & { raw } } | { ok: false, error: string, code: DrUtilsErrorCode }`.
 
 **Ejemplo**
 
@@ -166,6 +166,7 @@ if (result.ok) {
   console.log(result.value.municipioCode) // '402'
   console.log(result.value.raw)           // '40220579912' (tipo Cedula con marca de tipo)
 } else {
+  console.error(result.code)  // 'INVALID_CEDULA'
   console.error(result.error) // mensaje de error
 }
 ```

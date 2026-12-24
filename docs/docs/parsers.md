@@ -90,9 +90,9 @@ Parses a Dominican phone number into its component parts.
 
 **Arguments**
 
-| Parameter | Type     | Description                                   |
-| --------- | -------- | --------------------------------------------- |
-| `number`  | `string` | Phone number in any accepted Dominican format |
+| Parameter     | Type     | Description                                   |
+| ------------- | -------- | --------------------------------------------- |
+| `phoneNumber` | `string` | Phone number in any accepted Dominican format |
 
 **Returns** `ParsedPhoneNumber` — `{ areaCode, prefix, line, national, international }`.
 
@@ -111,9 +111,9 @@ Strips all formatting from a Dominican phone number, returning only the 10 digit
 
 **Arguments**
 
-| Parameter | Type     | Description                                   |
-| --------- | -------- | --------------------------------------------- |
-| `number`  | `string` | Phone number in any accepted Dominican format |
+| Parameter     | Type     | Description                                   |
+| ------------- | -------- | --------------------------------------------- |
+| `phoneNumber` | `string` | Phone number in any accepted Dominican format |
 
 **Returns** `string` — 10-digit normalized phone number.
 
@@ -143,7 +143,7 @@ Parses a Dominican license plate into its category and sequence.
 import { parsePlate } from 'dr-utils'
 
 const result = parsePlate('EL12345')
-// { category: 'EL', categoryName: 'Eléctrico', sequence: '12345', formatted: 'EL12345' }
+// { category: 'EL', categoryName: 'Exonerada estatal (carga)', sequence: '12345', formatted: 'EL12345' }
 ```
 
 ---
@@ -154,7 +154,7 @@ Safe parsers wrap their throwing counterparts and return a `Result<T>` instead o
 
 **Available:** `safeParseCedula`, `safeParseRNC`, `safeParseNCF`, `safeParsePhoneNumber`, `safeParsePlate`
 
-**Returns** `Result<T>` — `{ ok: true, value: T & { raw } } | { ok: false, error: string }`.
+**Returns** `Result<T>` — `{ ok: true, value: T & { raw } } | { ok: false, error: string, code: DrUtilsErrorCode }`.
 
 **Example**
 
@@ -166,6 +166,7 @@ if (result.ok) {
   console.log(result.value.municipioCode) // '402'
   console.log(result.value.raw)           // '40220579912' (branded Cedula type)
 } else {
+  console.error(result.code)  // 'INVALID_CEDULA'
   console.error(result.error) // error message string
 }
 ```

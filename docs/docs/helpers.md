@@ -70,6 +70,7 @@ import { amountToWords } from 'dr-utils'
 amountToWords(1234.56)                      // 'mil doscientos treinta y cuatro pesos con 56 centavos'
 amountToWords(1, { currency: 'dolares' })   // 'un dólar'
 amountToWords(1234, { currency: 'none' })   // 'mil doscientos treinta y cuatro'
+amountToWords(21, { currency: 'none' })     // 'veintiuno'
 amountToWords(1_000_000)                    // 'un millón de pesos'
 ```
 
@@ -137,7 +138,7 @@ All three throw `DrUtilsError` for a negative amount (`ITBIS_NEGATIVE`), a non-f
 
 ### `findProvincia` / `findMunicipio`
 
-Find a province or municipality from user-typed text, ignoring case, accents and extra whitespace. `findProvincia` also accepts common alternative names: `Baoruco`, `Montecristi` and `Salcedo` (now Hermanas Mirabal).
+Find a province or municipality from user-typed text, ignoring case, accents and extra whitespace. `findProvincia` also accepts common alternative names: `Baoruco`, `Montecristi`, `El Seybo` and `Salcedo` (now Hermanas Mirabal). `findMunicipio` accepts common full names such as `Santo Domingo de Guzmán` or `San Juan de la Maguana`.
 
 **Returns** the official `Provincia` / `Municipio` name, or `undefined` if nothing matches.
 
@@ -173,12 +174,12 @@ getProvinciaByISOCode('DO-99')   // undefined
 Monthly payroll deductions for salaried employees. All amounts are DOP, rounded to cents.
 
 :::caution Values change over time
-The defaults are the values in effect for **2026**:
+The defaults are:
 
 - **TSS:** rates under Ley 87-01, and caps based on the minimum contributory wage of RD$23,223.00 (`TSS_MINIMUM_WAGE`, effective February 1, 2026).
-- **ISR:** the DGII 2026 scale (`ISR_SCALE_2026`). Income up to RD$416,220.00 a year is exempt.
+- **ISR:** the scale for fiscal year **2027** (`ISR_SCALE_2027`, Ley 30-26). Income up to RD$480,000.00 a year is exempt. For 2026 amounts, pass `ISR_SCALE_2026` (exempt up to RD$416,220.00).
 
-Ley 30-26 introduces a new ISR scale from 2027. When values change, pass them as options until the library is updated. These helpers are estimates and are not tax advice.
+When values change, pass them as options until the library is updated. These helpers are estimates and are not tax advice.
 :::
 
 ### `calculateTSS`
@@ -212,10 +213,11 @@ calculateTSS(50_000)
 Annual income tax for an annual taxable income (income after TSS). Pass a custom `ISRBracket[]` as the second argument to use a different scale.
 
 ```ts
-import { calculateISR } from 'dr-utils'
+import { calculateISR, ISR_SCALE_2026 } from 'dr-utils'
 
-calculateISR(400_000)  // 0 — exempt
-calculateISR(500_000)  // 12567
+calculateISR(480_000)                  // 0 — exempt
+calculateISR(500_000)                  // 3000
+calculateISR(500_000, ISR_SCALE_2026)  // 12567
 ```
 
 ### `calculateNetSalary`
@@ -226,5 +228,5 @@ Monthly net salary: gross minus AFP, SFS and the ISR withholding. The ISR withho
 import { calculateNetSalary } from 'dr-utils'
 
 calculateNetSalary(50_000)
-// { gross: 50000, afp: 1435, sfs: 1520, isr: 1854, totalDeductions: 4809, net: 45191 }
+// { gross: 50000, afp: 1435, sfs: 1520, isr: 1056.75, totalDeductions: 4011.75, net: 45988.25 }
 ```

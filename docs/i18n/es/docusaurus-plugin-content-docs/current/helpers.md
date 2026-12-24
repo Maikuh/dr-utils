@@ -70,6 +70,7 @@ import { amountToWords } from 'dr-utils'
 amountToWords(1234.56)                      // 'mil doscientos treinta y cuatro pesos con 56 centavos'
 amountToWords(1, { currency: 'dolares' })   // 'un dólar'
 amountToWords(1234, { currency: 'none' })   // 'mil doscientos treinta y cuatro'
+amountToWords(21, { currency: 'none' })     // 'veintiuno'
 amountToWords(1_000_000)                    // 'un millón de pesos'
 ```
 
@@ -137,7 +138,7 @@ Las tres lanzan `DrUtilsError` si el monto es negativo (`ITBIS_NEGATIVE`), no fi
 
 ### `findProvincia` / `findMunicipio`
 
-Encuentran una provincia o municipio a partir de texto escrito por el usuario, sin importar mayúsculas, tildes ni espacios extra. `findProvincia` también acepta nombres alternativos comunes: `Baoruco`, `Montecristi` y `Salcedo` (hoy Hermanas Mirabal).
+Encuentran una provincia o municipio a partir de texto escrito por el usuario, sin importar mayúsculas, tildes ni espacios extra. `findProvincia` también acepta nombres alternativos comunes: `Baoruco`, `Montecristi`, `El Seybo` y `Salcedo` (hoy Hermanas Mirabal). `findMunicipio` acepta nombres completos comunes como `Santo Domingo de Guzmán` o `San Juan de la Maguana`.
 
 **Retorna** el nombre oficial (`Provincia` / `Municipio`), o `undefined` si no hay coincidencia.
 
@@ -173,12 +174,12 @@ getProvinciaByISOCode('DO-99')   // undefined
 Descuentos mensuales de nómina para empleados asalariados. Todos los montos en DOP, redondeados a centavos.
 
 :::caution Los valores cambian con el tiempo
-Los valores por defecto son los vigentes en **2026**:
+Los valores por defecto son:
 
 - **TSS:** tasas de la Ley 87-01 y topes basados en el salario mínimo cotizable de RD$23,223.00 (`TSS_MINIMUM_WAGE`, vigente desde el 1 de febrero de 2026).
-- **ISR:** la escala 2026 de la DGII (`ISR_SCALE_2026`). Los ingresos de hasta RD$416,220.00 al año están exentos.
+- **ISR:** la escala del ejercicio fiscal **2027** (`ISR_SCALE_2027`, Ley 30-26). Los ingresos de hasta RD$480,000.00 al año están exentos. Para montos de 2026, pasa `ISR_SCALE_2026` (exento hasta RD$416,220.00).
 
-La Ley 30-26 introduce una nueva escala de ISR a partir de 2027. Cuando cambien los valores, pásalos como opciones hasta que la librería se actualice. Estas funciones son estimaciones y no constituyen asesoría fiscal.
+Cuando cambien los valores, pásalos como opciones hasta que la librería se actualice. Estas funciones son estimaciones y no constituyen asesoría fiscal.
 :::
 
 ### `calculateTSS`
@@ -212,10 +213,11 @@ calculateTSS(50_000)
 ISR anual para un ingreso anual gravable (ingreso después de la TSS). Pasa un `ISRBracket[]` propio como segundo argumento para usar otra escala.
 
 ```ts
-import { calculateISR } from 'dr-utils'
+import { calculateISR, ISR_SCALE_2026 } from 'dr-utils'
 
-calculateISR(400_000)  // 0 — exento
-calculateISR(500_000)  // 12567
+calculateISR(480_000)                  // 0 — exento
+calculateISR(500_000)                  // 3000
+calculateISR(500_000, ISR_SCALE_2026)  // 12567
 ```
 
 ### `calculateNetSalary`
@@ -226,5 +228,5 @@ Salario neto mensual: bruto menos AFP, SFS y la retención de ISR. La retención
 import { calculateNetSalary } from 'dr-utils'
 
 calculateNetSalary(50_000)
-// { gross: 50000, afp: 1435, sfs: 1520, isr: 1854, totalDeductions: 4809, net: 45191 }
+// { gross: 50000, afp: 1435, sfs: 1520, isr: 1056.75, totalDeductions: 4011.75, net: 45988.25 }
 ```
