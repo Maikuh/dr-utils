@@ -1,0 +1,28 @@
+---
+title: dr-utils
+description: Zero-dependency TypeScript utilities for the Dominican Republic
+template: splash
+hero:
+  tagline: Zero-dependency TypeScript utilities for the Dominican Republic
+  actions:
+    - text: Get Started
+      link: /dr-utils/docs/intro/
+      icon: right-arrow
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<CardGrid>
+	<Card title="Validators">
+		Validate Dominican cédulas, RNCs, NCFs, phone numbers, and license plates using official
+		check-digit algorithms and DGII data.
+	</Card>
+	<Card title="Formatters & Masks">
+		Format identifiers with or without dashes, display Dominican Peso amounts, and redact sensitive
+		digits from cédulas, RNCs, and phone numbers.
+	</Card>
+	<Card title="Parsers & Helpers">
+		Parse identifiers into structured objects, convert amounts to Spanish words, and calculate
+		ITBIS, TSS, and ISR.
+	</Card>
+</CardGrid>

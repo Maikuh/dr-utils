@@ -15,14 +15,7 @@
   "sortImports": {
     "newlinesBetween": false
   },
-  "ignorePatterns": [
-    "lib",
-    "assets",
-    "docs/build",
-    "docs/.docusaurus",
-    "bun.lock",
-    "docs/bun.lock"
-  ],
+  "ignorePatterns": ["lib", "assets", "docs/dist", "docs/.astro", "bun.lock", "docs/bun.lock"],
   "overrides": [
     {
       "files": [
