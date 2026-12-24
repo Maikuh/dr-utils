@@ -4,7 +4,7 @@ export type ECFEnvironment = 'production' | 'certification' | 'test'
 export interface ECFQrData {
 	/** The issuer's RNC or cedula. */
 	issuerRNC: string
-	/** The buyer's RNC or cedula. Leave it out when the e-CF has none. */
+	/** The buyer's RNC or cedula. Leave it out when the e-CF has none. Ignored for types 43 and 47. */
 	buyerRNC?: string
 	/** The electronic NCF, e.g. `E310000000001`. */
 	encf: string
