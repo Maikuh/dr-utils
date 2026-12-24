@@ -38,6 +38,10 @@ formatDOP(1234.5)   // 'RD$1,234.50'
 applyItbis(100)     // 118
 ```
 
+## Known limitation
+
+About 0.01% of real cédulas don't match the Luhn algorithm, so `validateCedula` rejects them. See [Getting Started](https://maikuh.github.io/dr-utils/docs/intro) for details.
+
 ## Migrating from v2
 
 See the [migration guide](https://maikuh.github.io/dr-utils/docs/migration) for breaking changes and new features in v3.

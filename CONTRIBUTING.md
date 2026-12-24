@@ -52,6 +52,12 @@ Before you submit your Pull Request (PR) consider the following guidelines:
 1. Search [GitHub](https://github.com/Maikuh/dr-utils/pulls) for an open or closed PR
    that relates to your submission. You don't want to duplicate effort.
 1. Fork the `Maikuh/dr-utils` repo.
+1. Install [Bun](https://bun.sh) (the version in `.bun-version`), then the dependencies:
+
+   ```bash
+   bun install
+   ```
+
 1. Make your changes in a new git branch:
 
    ```bash
@@ -59,7 +65,12 @@ Before you submit your Pull Request (PR) consider the following guidelines:
    ```
 
 1. Create your patch, **including appropriate test cases**.
-1. Run the full `dr-utils` test suite and ensure that all tests pass.
+1. Run the checks and ensure that they all pass:
+
+   ```bash
+   bun run check && bun run typecheck && bun test && bun run build
+   ```
+
 1. Commit your changes using a descriptive commit message
 
    ```shell
