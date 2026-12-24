@@ -26,20 +26,20 @@ There is no separate `dev` or `watch` mode — run tests directly with `bun test
 
 **Module layout** — each subdirectory maps to a named package export:
 
-| Source dir        | Export path           | Contents                                                                                                                 |
-| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `src/validators/` | `dr-utils/validators` | Cedula (Luhn), RNC (mod-11), NCF, phone and plate validators                                                             |
-| `src/formatters/` | `dr-utils/formatters` | Cedula/RNC/NCF/phone/plate/DOP formatting, as-you-type `format*Partial`                                                  |
-| `src/schemas/`    | `dr-utils/schemas`    | Standard Schema factories (`cedulaSchema`, …) built on the validators; spec types in `src/types/standard-schema.type.ts` |
-| `src/parsers/`    | `dr-utils/parsers`    | `parseCedula`, `parseRNC`, `parseNCF`, `parsePhoneNumber`, `parsePlate`, `safeParse*`                                    |
-| `src/masks/`      | `dr-utils/masks`      | `maskCedula`, `maskRNC`, `maskPhoneNumber`                                                                               |
-| `src/helpers/`    | `dr-utils/helpers`    | Province/municipio lookup + ISO codes, `amountToWords`, ITBIS, payroll (TSS/ISR)                                         |
-| `src/ecf/`        | `dr-utils/ecf`        | e-CF QR URLs, security code, DGII date formats, e-NCF expiration, buyer RNC and credit note rules                        |
-| `src/constants/`  | `dr-utils/constants`  | Provinces, municipios, ISO codes, ITBIS rate, TSS rates/minimum wage, ISR scale, DGII e-CF catalogs and location codes   |
-| `src/types/`      | `dr-utils/types`      | `FormatStyle`, `MunicipioByProvincia` types                                                                              |
-| `src/errors/`     | `dr-utils/errors`     | `DrUtilsError` and its `DrUtilsErrorCode` codes                                                                          |
-| `src/internal/`   | not exported          | Shared normalization, phone/plate matching and rounding                                                                  |
-| `src/index.ts`    | `dr-utils` (root)     | Re-exports everything above                                                                                              |
+| Source dir        | Export path           | Contents                                                                                                                        |
+| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `src/validators/` | `dr-utils/validators` | Cedula (Luhn), RNC (mod-11), NCF, phone and plate validators                                                                    |
+| `src/formatters/` | `dr-utils/formatters` | Cedula/RNC/NCF/phone/plate/DOP formatting, as-you-type `format*Partial`                                                         |
+| `src/schemas/`    | `dr-utils/schemas`    | Standard Schema factories (`cedulaSchema`, …) built on the validators; spec types in `src/types/standard-schema.type.ts`        |
+| `src/parsers/`    | `dr-utils/parsers`    | `parseCedula`, `parseRNC`, `parseNCF`, `parsePhoneNumber`, `parsePlate`, `safeParse*`                                           |
+| `src/masks/`      | `dr-utils/masks`      | `maskCedula`, `maskRNC`, `maskPhoneNumber`                                                                                      |
+| `src/helpers/`    | `dr-utils/helpers`    | Province/municipio lookup + ISO codes, `amountToWords`, ITBIS, payroll (TSS/ISR)                                                |
+| `src/ecf/`        | `dr-utils/ecf`        | e-CF QR URLs, security code, DGII date formats, e-NCF expiration, buyer RNC and credit note rules, invoice totals and tolerance |
+| `src/constants/`  | `dr-utils/constants`  | Provinces, municipios, ISO codes, ITBIS rate, TSS rates/minimum wage, ISR scale, DGII e-CF catalogs and location codes          |
+| `src/types/`      | `dr-utils/types`      | `FormatStyle`, `MunicipioByProvincia` types                                                                                     |
+| `src/errors/`     | `dr-utils/errors`     | `DrUtilsError` and its `DrUtilsErrorCode` codes                                                                                 |
+| `src/internal/`   | not exported          | Shared normalization, phone/plate matching and rounding                                                                         |
+| `src/index.ts`    | `dr-utils` (root)     | Re-exports everything above                                                                                                     |
 
 **Validation note**: Cedula validation uses the Luhn (mod 10) algorithm; 9-digit RNCs use DGII's mod-11 check digit. Approximately 0.01% of real cedulas issued by the Dominican government fail this check due to suspected changes in issuance — this is a known, accepted limitation documented in the README.
 
