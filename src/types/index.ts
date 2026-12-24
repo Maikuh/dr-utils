@@ -1,4 +1,5 @@
 export * from './branded.type'
+export * from './ecf.type'
 export * from './format-style.type'
 export * from './municipio-provincia.type'
 export * from './parsed-cedula.type'
