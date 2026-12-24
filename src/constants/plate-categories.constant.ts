@@ -19,18 +19,21 @@ export const PLATE_CATEGORIES = {
 	U: 'Máquinas pesadas',
 	X: 'Exhibición',
 	Z: 'Exonerada',
+	// Two-letter — series added when single-letter A ran out
+	AA: 'Automóvil',
+	AB: 'Automóvil',
 	// Two-letter — military / police
 	OE: 'Ejército Nacional',
 	OF: 'Fuerza Aérea',
 	OM: 'Marina de Guerra',
 	OP: 'Policía Nacional',
 	// Two-letter — exoneradas estatales (norma No. 14-2011 DGII)
-	EA: 'Exonerada estatal',
-	ED: 'Exonerada estatal',
-	EG: 'Exonerada estatal',
-	EI: 'Exonerada estatal',
-	EL: 'Exonerada estatal',
-	EM: 'Exonerada estatal',
+	EA: 'Exonerada estatal (automóvil)',
+	ED: 'Exonerada estatal (Ayuntamiento del Distrito Nacional)',
+	EG: 'Exonerada estatal (jeep)',
+	EI: 'Exonerada estatal (autobús)',
+	EL: 'Exonerada estatal (carga)',
+	EM: 'Exonerada estatal (ayuntamientos municipales)',
 	// Two-letter — diplomatic / consular / international
 	OI: 'Organismo internacional',
 	VC: 'Consular',
@@ -40,7 +43,8 @@ export const PLATE_CATEGORIES = {
 	NZ: 'Exonerada',
 	YX: 'Exonerada',
 	// Two-letter — other
-	DD: 'Dealer',
+	DD: 'Traslado',
+	PP: 'Provisional',
 } as const
 
 export type PlateCategoryCode = keyof typeof PLATE_CATEGORIES

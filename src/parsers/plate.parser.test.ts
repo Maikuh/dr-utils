@@ -31,9 +31,11 @@ describe('parsePlate', () => {
 		['I12345', 'I', 'Autobús privado'],
 		['P12345', 'P', 'Autobús turístico'],
 		['F123456', 'F', 'Remolque'],
-		['EL12345', 'EL', 'Exonerada estatal'],
+		['EL12345', 'EL', 'Exonerada estatal (carga)'],
 		['OE1234', 'OE', 'Ejército Nacional'],
-		['DD12345', 'DD', 'Dealer'],
+		['DD12345', 'DD', 'Traslado'],
+		['AA12345', 'AA', 'Automóvil'],
+		['PP123456', 'PP', 'Provisional'],
 		['NZ1234', 'NZ', 'Exonerada'],
 	])('parsePlate("%s") → category "%s" (%s)', (plate, category, categoryName) => {
 		const result = parsePlate(plate)

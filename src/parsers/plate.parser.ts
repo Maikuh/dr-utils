@@ -1,8 +1,7 @@
-import { PLATE_CATEGORIES, PlateCategoryCode } from '@/constants/plate-categories.constant'
+import { PLATE_CATEGORIES } from '@/constants/plate-categories.constant'
 import { DrUtilsError } from '@/errors/dr-utils-error'
-import { formatPlate } from '@/formatters/plate.formatter'
+import { matchPlate } from '@/internal/plate'
 import { ParsedPlate } from '@/types/parsed-plate.type'
-import { validatePlate } from '@/validators/plate.validator'
 
 /**
  * Parses a Dominican Republic license plate into its category and sequence components.
@@ -11,23 +10,15 @@ import { validatePlate } from '@/validators/plate.validator'
  * @throws {DrUtilsError} if `plate` is not a valid DR license plate
  */
 export function parsePlate(plate: string): ParsedPlate {
-	const normalized = plate.trim().toUpperCase()
-	if (!validatePlate(normalized)) {
-		throw new DrUtilsError('INVALID_PLATE', `"${plate}" is not a valid DR license plate.`)
-	}
+	const parts = matchPlate(plate)
+	if (!parts) throw new DrUtilsError('INVALID_PLATE', 'Not a valid DR license plate.')
 
-	const twoLetter = normalized.slice(0, 2)
-	const category: PlateCategoryCode =
-		twoLetter in PLATE_CATEGORIES
-			? (twoLetter as PlateCategoryCode)
-			: (normalized.slice(0, 1) as PlateCategoryCode)
-
-	const sequence = normalized.slice(category.length)
+	const { category, sequence } = parts
 
 	return {
 		category,
 		categoryName: PLATE_CATEGORIES[category],
 		sequence,
-		formatted: formatPlate(normalized),
+		formatted: `${category}${sequence}`,
 	}
 }

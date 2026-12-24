@@ -14,6 +14,7 @@ describe('Plate Validator', () => {
 		['I12345', 'Autobús privado'],
 		['J123456', 'Montacargas'],
 		['K123456', 'Motocicleta'],
+		['K1234567', 'Motocicleta, 7 digits'],
 		['L123456', 'Carga'],
 		['M123456', 'Carro fúnebre'],
 		['P12345', 'Autobús turístico'],
@@ -23,6 +24,9 @@ describe('Plate Validator', () => {
 		['U123456', 'Máquinas pesadas'],
 		['X12345', 'Exhibición'],
 		['Z123456', 'Exonerada single-letter'],
+		// Two-letter — car series after A
+		['AA12345', 'Automóvil AA'],
+		['AB12345', 'Automóvil AB'],
 		// Two-letter — military / police
 		['OE1234', 'Ejército Nacional'],
 		['OF1234', 'Fuerza Aérea'],
@@ -43,9 +47,10 @@ describe('Plate Validator', () => {
 		['EX1234', 'Exonerada EX'],
 		['NZ1234', 'Exonerada NZ'],
 		['YX1234', 'Exonerada YX'],
-		// Two-letter — dealers
-		['DD12345', 'Dealer'],
-		['DD123456', 'Dealer, 6 digits'],
+		// Two-letter — transfer and provisional
+		['DD12345', 'Traslado'],
+		['DD123456', 'Traslado, 6 digits'],
+		['PP123456', 'Provisional'],
 	])('valid plate "%s" (%s) should pass', (plate) => {
 		expect(validatePlate(plate)).toBe(true)
 	})
