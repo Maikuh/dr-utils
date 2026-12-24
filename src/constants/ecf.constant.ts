@@ -1,6 +1,9 @@
 /** Consumer invoices (type 32) under this total, in DOP, are sent to DGII as a summary and use a shorter QR code. */
 export const ECF_CONSUMER_SUMMARY_LIMIT = 250_000
 
+/** Legal tip (`Propina Legal`, additional tax 001). It isn't part of the ITBIS base. */
+export const LEGAL_TIP_RATE = 0.1
+
 /** `TipoIngresos` codes. */
 export const ECFIncomeTypes = {
 	'01': 'Ingresos por operaciones (No financieros)',

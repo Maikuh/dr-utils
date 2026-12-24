@@ -105,6 +105,58 @@ For debit and credit notes (33 and 34), pass the type and total of the e-CF they
 
 Returns the `IndicadorNotaCredito`: `1` if the note is issued more than 30 calendar days after the e-CF it modifies, so it can't deduct the ITBIS, or `0` otherwise.
 
+## Invoice totals
+
+### `calculateInvoiceTotals(items, options?)`
+
+Calculates the totals section of an e-CF with DGII's formulas. ITBIS is calculated on the total of each rate, not per item.
+
+```ts
+import { calculateInvoiceTotals } from 'dr-utils/ecf'
+
+calculateInvoiceTotals([
+	{ quantity: 2, unitPrice: 500, billingIndicator: 1, hasLegalTip: true },
+	{ quantity: 1, unitPrice: 200, billingIndicator: 4 },
+])
+// {
+//   itemAmounts: [1000, 200],
+//   taxable: { rate18: 1000, rate16: 0, rate0: 0, total: 1000 },
+//   exempt: 200,
+//   itbis: { rate18: 180, rate16: 0, total: 180 },
+//   legalTip: 100,
+//   total: 1480,
+//   nonBillable: 0,
+// }
+```
+
+| Item field              | Description                                                |
+| ----------------------- | ---------------------------------------------------------- |
+| `quantity`, `unitPrice` | Required                                                   |
+| `billingIndicator`      | `0` non-billable, `1` 18%, `2` 16%, `3` 0%, `4` exempt     |
+| `discount`, `surcharge` | Optional amounts for the whole line, in DOP                |
+| `hasLegalTip`           | Adds the 10% legal tip, which isn't part of the ITBIS base |
+
+Pass `{ pricesIncludeItbis: true }` if the prices already include ITBIS. DGII's rounding can then make `total` differ from the sum of the prices by a cent.
+
+:::note
+Global discounts, Norma 10-07, ISC, and the telecom, insurance and first plate taxes aren't covered. Don't use these functions for invoices that have them.
+:::
+
+### `checkECFTolerance(items, declared, options?)`
+
+Compares the amounts in an e-CF with the expected ones. DGII tolerates RD$1 per item, and RD$1 times the number of items for the total. Over that, the e-CF is only accepted conditionally ("aceptado condicional").
+
+```ts
+import { checkECFTolerance } from 'dr-utils/ecf'
+
+const items = [{ quantity: 2, unitPrice: 333.25, billingIndicator: 4 }] as const
+
+const check = checkECFTolerance(items, { itemAmounts: [667.5], total: 667.5 })
+
+check.isWithinTolerance // true
+check.total // { declared: 667.5, expected: 666.5, difference: 1, tolerance: 1, isWithinTolerance: true }
+```
+
 ## Catalogs
 
 Typed DGII code tables, exported from `dr-utils/constants`. Names are in Spanish, as DGII publishes them.

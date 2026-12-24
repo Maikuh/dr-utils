@@ -105,6 +105,58 @@ Para notas de débito y crédito (33 y 34), pasa el tipo y el total del e-CF que
 
 Retorna el `IndicadorNotaCredito`: `1` si la nota se emite más de 30 días calendario después del e-CF que modifica, por lo que no puede rebajar el ITBIS, o `0` en caso contrario.
 
+## Totales de la factura
+
+### `calculateInvoiceTotals(items, options?)`
+
+Calcula la sección de totales de un e-CF con las fórmulas de la DGII. El ITBIS se calcula sobre el total de cada tasa, no por ítem.
+
+```ts
+import { calculateInvoiceTotals } from 'dr-utils/ecf'
+
+calculateInvoiceTotals([
+	{ quantity: 2, unitPrice: 500, billingIndicator: 1, hasLegalTip: true },
+	{ quantity: 1, unitPrice: 200, billingIndicator: 4 },
+])
+// {
+//   itemAmounts: [1000, 200],
+//   taxable: { rate18: 1000, rate16: 0, rate0: 0, total: 1000 },
+//   exempt: 200,
+//   itbis: { rate18: 180, rate16: 0, total: 180 },
+//   legalTip: 100,
+//   total: 1480,
+//   nonBillable: 0,
+// }
+```
+
+| Campo del ítem          | Descripción                                                              |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `quantity`, `unitPrice` | Cantidad y precio unitario, obligatorios                                 |
+| `billingIndicator`      | `0` no facturable, `1` 18%, `2` 16%, `3` 0%, `4` exento                  |
+| `discount`, `surcharge` | Descuento y recargo de la línea completa en DOP, opcionales              |
+| `hasLegalTip`           | Agrega la propina legal del 10%, que no forma parte de la base del ITBIS |
+
+Pasa `{ pricesIncludeItbis: true }` si los precios ya incluyen ITBIS. En ese caso, el redondeo de la DGII puede hacer que `total` difiera en un centavo de la suma de los precios.
+
+:::note
+No cubre descuentos globales, Norma 10-07, ISC, ni los impuestos de telecomunicaciones, seguros y primera placa. No uses estas funciones con facturas que los tengan.
+:::
+
+### `checkECFTolerance(items, declared, options?)`
+
+Compara los montos de un e-CF con los esperados. La DGII tolera RD$1 por ítem, y RD$1 por la cantidad de ítems para el total. Si se excede, el e-CF queda como "aceptado condicional".
+
+```ts
+import { checkECFTolerance } from 'dr-utils/ecf'
+
+const items = [{ quantity: 2, unitPrice: 333.25, billingIndicator: 4 }] as const
+
+const check = checkECFTolerance(items, { itemAmounts: [667.5], total: 667.5 })
+
+check.isWithinTolerance // true
+check.total // { declared: 667.5, expected: 666.5, difference: 1, tolerance: 1, isWithinTolerance: true }
+```
+
 ## Catálogos
 
 Tablas de códigos de la DGII con tipos, exportadas desde `dr-utils/constants`.
