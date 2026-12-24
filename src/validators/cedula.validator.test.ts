@@ -35,6 +35,15 @@ describe('Cedula Validator', () => {
 		expect(validateCedula(cedula)).toBe(false)
 	})
 
+	it('rejects every other check digit', () => {
+		for (const cedula of cedulas.map((c) => c.replaceAll('-', '')).slice(0, 100)) {
+			for (let offset = 1; offset < 10; offset++) {
+				const wrong = (Number(cedula[10]) + offset) % 10
+				expect(validateCedula(`${cedula.slice(0, 10)}${wrong}`)).toBe(false)
+			}
+		}
+	})
+
 	it('accepts dashes and strips them before validating', () => {
 		expect(validateCedula('402-2057991-2')).toBe(true)
 	})
