@@ -29,6 +29,17 @@ describe('formatDOP', () => {
 		expect(formatDOP(1234567.89)).toBe('RD$1,234,567.89')
 	})
 
+	it.each([
+		[1e21, {}],
+		[1, { decimals: -1 }],
+		[1, { decimals: 101 }],
+		[1, { decimals: 1.5 }],
+	])('throws FORMAT_DOP_FAILED for formatDOP(%p, %p)', (value, options) => {
+		expect(() => formatDOP(value, options)).toThrow(
+			expect.objectContaining({ code: 'FORMAT_DOP_FAILED' }),
+		)
+	})
+
 	it.each([NaN, Infinity, -Infinity])('throws FORMAT_DOP_FAILED for %p', (value) => {
 		expect(() => formatDOP(value)).toThrow(DrUtilsError)
 		try {
